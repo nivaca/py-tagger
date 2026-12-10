@@ -19,3 +19,4 @@ __pycache__/
 local-only/
 # Las copias de seguridad de la clave (por si quedan aquí)
 *-signing-key-backup/
+local-only/
