@@ -6,7 +6,7 @@ FLAC, Ogg Vorbis and Opus), one file or many at once, without ever
 rewriting their sound. Nicolas Vaughan made it in December 2026. Like
 py-record, it has no desktop version behind it, but it was built in the same
 way as my other programs, and it took its build and its release tools from
-py-record; the current one is 1.0. Here I explain how it was made, in
+py-record; the current one is 1.1. Here I explain how it was made, in
 eleven stages.
 
 py-tagger is free software, under the GNU General Public License, version

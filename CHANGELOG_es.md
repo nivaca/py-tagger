@@ -4,7 +4,7 @@ Los cambios de py-tagger, un editor de las etiquetas de los archivos de
 música para Android. El código está en
 [GitHub](https://github.com/nivaca/py-tagger).
 
-## Sin publicar
+## 1.1 — 2026-12-10
 
 - Las carpetas se pueden seleccionar como los archivos: una carpeta
   elegida vale por todos los archivos de audio que tiene, también en sus

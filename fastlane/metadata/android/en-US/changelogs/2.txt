@@ -1,0 +1,3 @@
+• Folders can be selected like files: a selected folder stands for every audio file under it, in its subfolders too (up to 1,000 files at once).
+• Numbering starts again at 1 in each folder, with the total of that folder.
+• In File name → tags, each "/" of the pattern stands for a folder above the file, as in %artist%/%album%/%track% - %title%.

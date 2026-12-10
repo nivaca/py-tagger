@@ -1,0 +1,3 @@
+• Las carpetas se pueden seleccionar como los archivos: una carpeta elegida vale por todos los archivos de audio que tiene, también en sus subcarpetas (hasta 1000 archivos de una vez).
+• La numeración empieza en 1 en cada carpeta, con el total de esa carpeta.
+• En Nombre → etiquetas, cada «/» del patrón es una carpeta de las que hay encima del archivo, como en %artist%/%album%/%track% - %title%.

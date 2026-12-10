@@ -3,7 +3,7 @@
 All notable changes to py-tagger, an editor of the tags of music files for
 Android. The source is on [GitHub](https://github.com/nivaca/py-tagger).
 
-## Unreleased
+## 1.1 — 2026-12-10
 
 - Folders can be selected like files: a selected folder stands for every
   audio file under it, in its subfolders too (up to 1,000 files at once).

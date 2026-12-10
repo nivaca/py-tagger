@@ -1,4 +1,4 @@
-# py-tagger 1.0: descripción
+# py-tagger 1.1: descripción
 
 ## Análisis
 
