@@ -55,7 +55,8 @@ fingerprint `E930B855E234BD2DE4F083D454DA0195549005D91A89309F9A3E5510D71E2E46`;
 the page <https://nivaca.codeberg.page/fdroid/> adds it in one touch.
 
 Every release is also kept on Zenodo, with the source and the same signed
-files.
+files: [10.5281/zenodo.25057872](https://doi.org/10.5281/zenodo.25057872)
+(this DOI always leads to the newest version).
 
 
 What it does

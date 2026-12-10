@@ -246,6 +246,11 @@ key, the release on GitHub, the APK in my F-Droid repository, the source
 on Zenodo), and the recipe for F-Droid. They were copied and adapted, with
 a new Android signing key for the app.
 
+The first release, 1.0, came out on 10 December 2026: a new repository on
+GitHub, the APK and its signatures there, py-tagger added as the eighth
+app of my F-Droid repository, and the source of the tag on Zenodo, whose
+concept DOI, 10.5281/zenodo.25057872, leads always to the newest version.
+
 
 Testing
 -------

@@ -158,7 +158,8 @@ de publicación, en Python, vienen de py-record.
 El código está en GitHub (https://github.com/nivaca/py-tagger). Cada
 versión publicada lleva el APK firmado, su firma OpenPGP, `SHA256SUMS` con
 su firma y la clave pública; también llega al repositorio de F-Droid del
-autor (https://nivaca.codeberg.page/fdroid/repo) y a Zenodo.
+autor (https://nivaca.codeberg.page/fdroid/repo) y a Zenodo (DOI de
+concepto 10.5281/zenodo.25057872, que lleva siempre a la versión más nueva).
 
 Se instala abriendo el APK en el teléfono, o con Obtainium o F-Droid, que
 instalan luego cada versión nueva. Para compilarla desde el código:
