@@ -17,6 +17,8 @@ Android. The source is on [GitHub](https://github.com/nivaca/py-tagger).
 - The list can be filtered by name, artist or title, and sorted by name,
   title, artist, track number or date. Numbers in names sort by their
   value ("No.2" before "No.10").
+- Going up: an arrow in the toolbar goes up one folder, and the folders
+  of the path under the title can be touched to go straight back to them.
 - A file opened from the list shows its place in it ("3 of 12"), and two
   arrows go to the previous or the next file, asking first about unsaved
   changes.

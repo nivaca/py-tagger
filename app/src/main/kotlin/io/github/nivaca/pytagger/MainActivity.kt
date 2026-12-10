@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * La ventana principal: la carpeta elegida, con sus subcarpetas y sus
- * archivos de audio. Un toque en una carpeta entra en ella (Atrás, o un
- * toque en la ruta, sube); un toque en un archivo lo abre en el editor.
+ * archivos de audio. Un toque en una carpeta entra en ella; la flecha de la
+ * barra (o Atrás) sube una, y un toque en una carpeta de la ruta salta a
+ * ella. Un toque en un archivo lo abre en el editor.
  * Mantener pulsado un archivo o una carpeta empieza la selección, para
  * editar varios juntos, numerarlos, pasar del nombre a las etiquetas y al
  * revés, o buscar y reemplazar. Una carpeta elegida vale por todo el audio
@@ -107,7 +108,8 @@ class MainActivity : Activity() {
         empty = findViewById(R.id.empty)
         emptyText = findViewById(R.id.empty_text)
         findViewById<View>(R.id.choose).setOnClickListener { pickFolder() }
-        pathText.setOnClickListener { up() }
+        // las carpetas de la ruta se tocan como enlaces
+        pathText.movementMethod = android.text.method.LinkMovementMethod.getInstance()
         list.adapter = adapter
         list.setOnItemClickListener { _, _, position, _ -> open(entries[position]) }
         list.choiceMode = ListView.CHOICE_MODE_MULTIPLE_MODAL
@@ -179,6 +181,45 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Goes up to the folder at LEVEL of the stack (0 is the chosen folder). */
+    private fun upTo(level: Int) {
+        if (level < 0 || level >= stack.size - 1) return
+        while (stack.size > level + 1) stack.removeAt(stack.size - 1)
+        clearSearch()
+        reload()
+    }
+
+    /**
+     * The path of the folder shown, from the top of the storage: the folders above the chosen one only say where
+     * it is; the chosen one and those below it, but the last, can be touched to go back to them.
+     */
+    private fun pathLine(): CharSequence {
+        val out = android.text.SpannableStringBuilder()
+        // lo que hay encima de la carpeta elegida, sin enlace
+        val above = Docs.path(stack[0]).split(" › ").dropLast(1)
+        val names = above.map { it to -1 } + stack.mapIndexed { i, id -> Docs.folderName(id) to i }
+        val accent = obtainStyledAttributes(intArrayOf(android.R.attr.colorAccent)).let { a ->
+            a.getColor(0, pathText.currentTextColor).also { a.recycle() }
+        }
+        for ((n, pair) in names.withIndex()) {
+            val (name, level) = pair
+            if (n > 0) out.append("  ›  ")
+            val start = out.length
+            out.append(name)
+            // the folders one can go back to, in the colour of links, without underline
+            if (level >= 0 && level < stack.size - 1) {
+                out.setSpan(object : android.text.style.ClickableSpan() {
+                    override fun onClick(widget: View) = upTo(level)
+                    override fun updateDrawState(ds: android.text.TextPaint) {
+                        ds.color = accent
+                        ds.isUnderlineText = false
+                    }
+                }, start, out.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        return out
+    }
+
     @Deprecated("Deprecated in Java")
     @Suppress("GestureBackNavigation")
     override fun onBackPressed() {
@@ -217,8 +258,10 @@ class MainActivity : Activity() {
         }
         prefs.edit().putString("stack", JSONArray(stack).toString()).apply()
         pathText.visibility = View.VISIBLE
-        // La ruta entera, desde la raíz del almacenamiento; «↑» si se puede subir
-        pathText.text = (if (stack.size > 1) "↑  " else "") + Docs.path(stack.last())
+        // La ruta entera, desde la raíz del almacenamiento, con enlaces a las carpetas de arriba
+        pathText.text = pathLine()
+        // la flecha de la barra, solo si hay adónde subir
+        actionBar?.setDisplayHomeAsUpEnabled(stack.size > 1)
         actionBar?.title = Docs.folderName(stack.last())
         val id = stack.last()
         val gen = ++generation
@@ -485,6 +528,8 @@ class MainActivity : Activity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            // la flecha de la barra: una carpeta arriba
+            android.R.id.home -> up()
             MENU_SORT -> AlertDialog.Builder(this).setTitle(R.string.sort_by)
                 .setSingleChoiceItems(R.array.sorts, sort) { d, which ->
                     sort = which

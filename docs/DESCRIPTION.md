@@ -291,6 +291,13 @@ the numbers in them by their value. Last, a file opened from the list
 shows in the editor where it is ("3 of 12"), with two arrows to go to the
 previous or the next file of the list, asking first about unsaved changes.
 
+Going up a folder was the last thing to change. It was done by touching
+the path under the title, which had a small "↑" but did not look like
+something to touch. The browser now has the arrow at the left of the
+toolbar that Android apps use to go up, shown only below the chosen
+folder, and each folder of the path above the one shown is a link that
+goes straight back to it.
+
 I tried all of it on the phone with a small tree of test files in three
 formats, without saving anything, since a save there would have taken the
 place of a real one in "Undo last save": each action was followed up to

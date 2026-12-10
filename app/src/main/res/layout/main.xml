@@ -12,18 +12,16 @@
         android:layout_height="wrap_content"
         android:title="@string/app_name" />
 
-    <!-- the path from the chosen folder down; a touch on it goes up -->
+    <!-- the path from the top of the storage; the folders above the one shown can be touched -->
     <TextView
         android:id="@+id/path"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?android:attr/selectableItemBackground"
-        android:ellipsize="start"
+        android:lineSpacingExtra="6dp"
         android:paddingStart="16dp"
         android:paddingTop="4dp"
         android:paddingEnd="16dp"
         android:paddingBottom="8dp"
-        android:singleLine="true"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"
         android:textColor="?android:attr/textColorSecondary" />
 

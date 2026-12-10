@@ -63,7 +63,9 @@ What it does
 ------------
 
 - A folder browser over the folder chosen once (and its subfolders), with
-  the format and the title and artist of each file. The list can be
+  the format and the title and artist of each file. The arrow in the
+  toolbar goes up a folder, and the path under the title goes back to any
+  folder above. The list can be
   filtered by name, artist or title, and sorted by name, title, artist,
   track number or date. Files can also be
   opened from another app, with "Open with" or "Share".

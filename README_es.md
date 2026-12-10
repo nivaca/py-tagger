@@ -66,7 +66,9 @@ Qué hace
 --------
 
 - Un explorador de la carpeta elegida una vez (y de sus subcarpetas), con
-  el formato y el título y el artista de cada archivo. La lista se puede
+  el formato y el título y el artista de cada archivo. La flecha de la
+  barra sube una carpeta, y la ruta bajo el título vuelve a cualquiera de
+  las de arriba. La lista se puede
   filtrar por nombre, artista o título, y ordenar por nombre, título,
   artista, número de pista o fecha. Los archivos también se pueden abrir
   desde otra app, con «Abrir con» o «Compartir».

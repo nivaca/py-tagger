@@ -19,6 +19,8 @@ música para Android. El código está en
 - La lista se puede filtrar por nombre, artista o título, y ordenar por
   nombre, título, artista, número de pista o fecha. Los números de los
   nombres se ordenan por su valor («No.2» antes de «No.10»).
+- Para subir: una flecha en la barra sube una carpeta, y las carpetas de
+  la ruta, bajo el título, se pueden tocar para volver directo a ellas.
 - Un archivo abierto desde la lista muestra su lugar en ella («3 de 12»), y
   dos flechas pasan al anterior o al siguiente, preguntando antes si hay
   cambios sin guardar.

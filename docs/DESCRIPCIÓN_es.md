@@ -117,7 +117,8 @@ Cada archivo lleva la carpeta en que está y los nombres de las de encima:
 la numeración empieza en 1 en cada carpeta, y en los patrones cada «/» es
 una carpeta (`%artist%/%album%/%track% - %title%`). La lista se filtra sin
 tildes ni mayúsculas y se ordena con los números de los nombres por su
-valor («No.2» antes de «No.10»).
+valor («No.2» antes de «No.10»). Para subir hay una flecha en la barra,
+como en las demás apps de Android, y las carpetas de la ruta son enlaces.
 
 ### Fechas
 
