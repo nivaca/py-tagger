@@ -79,6 +79,8 @@ class EditorActivity : Activity() {
         insets(findViewById(R.id.root))
         fieldsBox = findViewById(R.id.fields)
         cover = findViewById(R.id.cover)
+        // la imagen se recorta a las esquinas redondeadas del marco
+        cover.clipToOutline = true
         loading = findViewById(R.id.loading)
         cover.setOnClickListener { coverMenu(it) }
         findViewById<View>(R.id.cover_button).setOnClickListener { coverMenu(it) }
@@ -144,8 +146,12 @@ class EditorActivity : Activity() {
     /** The fields again, from the tags as they are now. */
     private fun build() {
         actionBar?.title = if (single) files[0].name else resources.getQuantityString(R.plurals.files, files.size, files.size)
-        findViewById<TextView>(R.id.file_name).text =
-            if (single) files[0].name else files.joinToString(", ") { it.name }.let { if (it.length > 300) it.take(300) + "…" else it }
+        findViewById<TextView>(R.id.file_name).apply {
+            text = if (single) files[0].name else files.joinToString(", ") { it.name }
+            // con varios archivos, dos líneas bastan: el título ya dice cuántos son
+            maxLines = if (single) Int.MAX_VALUE else 2
+            ellipsize = if (single) null else android.text.TextUtils.TruncateAt.END
+        }
         findViewById<TextView>(R.id.file_info).text = if (single) {
             Text.info(this, files[0].file, files[0].size) + "\n" + files[0].file.version
         } else files.map { it.file.format.label }.distinct().joinToString(" · ")

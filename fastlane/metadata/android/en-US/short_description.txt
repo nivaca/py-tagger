@@ -1,0 +1,1 @@
+Edits the tags of MP3, M4A, FLAC, Ogg and Opus files, never touching the sound

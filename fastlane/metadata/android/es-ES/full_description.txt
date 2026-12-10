@@ -1,0 +1,14 @@
+<p>py-tagger edita las etiquetas de los archivos de música: MP3, M4A (AAC y ALAC), FLAC, Ogg Vorbis y Opus. Las lee y las escribe con código propio y nunca reescribe el sonido: tras cada guardado vuelve a leer el archivo y comprueba que el audio sea el mismo, bit a bit, o deja el archivo como estaba.</p>
+
+<ul>
+<li>Un explorador de una carpeta elegida una vez, y «Abrir con» o «Compartir» desde otras apps.</li>
+<li>Título, artista, álbum, artista del álbum, fecha, pista y disco con sus totales, género y comentario; diez campos más a pedido; varios valores en un campo.</li>
+<li>Portadas: añadir una desde un JPEG o PNG, incrustada tal cual; guardarla como imagen; quitarla.</li>
+<li>Una vista avanzada de todas las etiquetas en bruto de un archivo, con la clave de su formato, para editar, borrar o añadir cualquiera; las desconocidas se conservan.</li>
+<li>Varios archivos a la vez: editar sus campos comunes, numerar sus pistas, llenar sus etiquetas a partir de los nombres o renombrarlos a partir de las etiquetas, con un patrón y una vista previa.</li>
+<li>Una lista de los cambios para confirmar antes de guardar, y deshacer el último guardado o cambio de nombre.</li>
+<li>ID3v2.3 o 2.4 para MP3, según el ajuste; ID3v1 actualizado donde el archivo lo tiene, nunca añadido.</li>
+<li>En inglés y en español; claro y oscuro.</li>
+</ul>
+
+<p>No usa internet. Pide «Acceso a todos los archivos» solo si se quieren conservar las fechas de los archivos, porque Android solo deja que una app las cambie con ese permiso. Es software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.</p>

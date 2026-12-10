@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to py-tagger, an editor of the tags of music files for
+Android. The source is on [GitHub](https://github.com/nivaca/py-tagger).
+
+## Unreleased
+
+The first version.
+
+- Reads and writes the tags of MP3 (ID3v2.2, 2.3 and 2.4, and ID3v1 where
+  the file has it), M4A (AAC and ALAC), FLAC, Ogg Vorbis and Opus, with its
+  own code.
+- Never rewrites the audio: after each save it reads the file again and
+  checks that the sound is the same, bit for bit, or puts the file back.
+- A folder browser over a folder chosen once; files can also be opened from
+  other apps ("Open with", "Share").
+- The usual fields and ten more, several values in a field, the cover (add,
+  save as an image, remove), and an advanced view of every raw tag of a
+  file, to edit, delete or add them.
+- Several files at once: edit their common fields, number their tracks,
+  fill their tags from their names, or name them from their tags.
+- A list of the changes before each save, and undo of the last save or
+  renaming.
+- ID3v2.3 or 2.4 when writing MP3, as set; file dates kept when the app has
+  all files access.
+- In English and Spanish; light and dark.

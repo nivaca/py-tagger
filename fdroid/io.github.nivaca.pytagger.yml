@@ -1,0 +1,29 @@
+Categories:
+  - Multimedia
+License: GPL-3.0-or-later
+AuthorName: Nicolas Vaughan
+AuthorEmail: nicolasvaughan@proton.me
+SourceCode: https://github.com/nivaca/py-tagger
+IssueTracker: https://github.com/nivaca/py-tagger/issues
+Changelog: https://github.com/nivaca/py-tagger/blob/HEAD/CHANGELOG.md
+
+AutoName: py-tagger
+
+RepoType: git
+Repo: https://github.com/nivaca/py-tagger.git
+Binaries: https://github.com/nivaca/py-tagger/releases/download/v%v/py-tagger-%v.apk
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: v1.0
+    subdir: app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: daf3c45e8849902e80e7fb5b0257391e8d1d7fd6ff0b7a2e4a0bec1bb8f75f9d
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1
