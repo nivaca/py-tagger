@@ -1,0 +1,4 @@
+The first version.
+• Reads and writes the tags of MP3 (ID3v2.2, 2.3 and 2.4, and ID3v1 where the file has it), M4A (AAC and ALAC), FLAC, Ogg Vorbis and Opus, with its own code.
+• Never rewrites the audio: after each save it reads the file again and checks that the sound is the same, bit for bit, or puts the file back.
+• A folder browser over a folder chosen once; files can also be opened from other apps ("Open with", "Share").

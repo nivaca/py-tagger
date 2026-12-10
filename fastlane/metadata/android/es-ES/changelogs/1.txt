@@ -1,0 +1,4 @@
+La primera versión.
+• Lee y escribe las etiquetas de MP3 (ID3v2.2, 2.3 y 2.4, e ID3v1 donde el archivo la tiene), M4A (AAC y ALAC), FLAC, Ogg Vorbis y Opus, con código propio.
+• Nunca reescribe el audio: tras cada guardado vuelve a leer el archivo y comprueba que el sonido sea el mismo, bit a bit, o deja el archivo como estaba.
+• Un explorador de una carpeta elegida una vez; los archivos también se pueden abrir desde otras apps («Abrir con», «Compartir»).

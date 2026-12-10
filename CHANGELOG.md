@@ -3,7 +3,7 @@
 All notable changes to py-tagger, an editor of the tags of music files for
 Android. The source is on [GitHub](https://github.com/nivaca/py-tagger).
 
-## Unreleased
+## 1.0 — 2026-12-10
 
 The first version.
 
