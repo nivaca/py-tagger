@@ -5,7 +5,9 @@
 <li>Title, artist, album, album artist, date, track and disc with their totals, genre and comment; ten more fields on request; several values in a field.</li>
 <li>Covers: add one from a JPEG or PNG, embedded as it is; save it as an image; remove it.</li>
 <li>An advanced view of every raw tag of a file, under the key of its format, to edit, delete or add any; unknown tags are kept.</li>
-<li>Several files at once, or whole folders with their subfolders: edit their common fields, number their tracks (from 1 in each folder), fill their tags from their file names and folders, rename them from their tags, or find and replace text in their fields, with a preview.</li>
+<li>Several files at once, or whole folders with their subfolders: edit their common fields, number their tracks (from 1 in each folder), fill their tags from their file names and folders, rename them from their tags, find and replace text in their fields, fill fields from other fields, take titles from a pasted track list, or paste the tags copied from another file, always with a preview.</li>
+<li>Folders renamed from the tags of their files, and .m3u playlists.</li>
+<li>A filter for files with missing tags or without a cover.</li>
 <li>From one file to the next of the list without leaving the editor.</li>
 <li>A list of the changes to confirm before saving, and undo of the last save or renaming.</li>
 <li>ID3v2.3 or 2.4 for MP3, as set; ID3v1 updated where a file has it, never added.</li>

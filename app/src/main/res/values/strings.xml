@@ -194,7 +194,7 @@
     </plurals>
     <string name="number_total_folders">Set the total too (the number of files in each folder)</string>
     <string name="pattern_help">Text outside the placeholders must be in the name as it is. Each «/» stands for a folder above the file, so that the artist or the album can be read from the folders. Placeholders:</string>
-    <string name="pattern_help_name">Placeholders are replaced by the tags of each file; the rest is kept as it is. Placeholders:</string>
+    <string name="pattern_help_name" formatted="false">Placeholders are replaced by the tags of each file; the rest is kept as it is. Text in [ ] appears only if its placeholders have a value: «%title%[ (%composer%)]». Placeholders:</string>
     <string name="pattern_no_match">The name does not fit the pattern.</string>
     <string name="pattern_unknown">Unknown placeholders: %1$s</string>
     <string name="pattern_skipped">does not fit the pattern: left as it is</string>
@@ -267,5 +267,74 @@
     <string name="language_system">As the system</string>
 
     <!-- Help -->
-    <string name="help_text" formatted="false">Choose a folder with the menu. Touch a folder to go into it; the arrow at the top left (or Back) goes up one folder, and a folder of the path under the title goes straight back to it. Touch a file to edit its tags.\n\nKeep a file or a folder pressed to select it, then touch others: with several files you can edit them together, number their tracks in the order of the list, fill their tags from their names, rename them from their tags, or find and replace text in their fields. A selected folder stands for every audio file inside it, in its subfolders too; tracks are numbered from 1 in each folder. A pattern like «%track% - %artist% - %title%» says where each field is in the name, and «%artist%/%album%/%track% - %title%» reads the two folders above the file as well.\n\nThe magnifying glass filters the list by name, artist or title, and the button beside it sorts it. When a file is opened from the list, the arrows at the top of the editor go to the previous or the next file.\n\nIn the editor, a field can hold several values, one per line. «More fields» shows the rest, and «Advanced» (with one file) every tag the file has, with the key of its format.\n\nNothing is written until you save. Then py-tagger reads the file again and checks that the sound is exactly the same. «Undo last save» puts the files of the last save, or the last renaming, back as they were.\n\nFiles opened from another app («Open with», «Share») can be saved only if that app allowed writing them.</string>
+    <string name="help_text" formatted="false">Choose a folder with the menu. Touch a folder to go into it; the arrow at the top left (or Back) goes up one folder, and a folder of the path under the title goes straight back to it. Touch a file to edit its tags.\n\nKeep a file or a folder pressed to select it, then touch others: with several files you can edit them together, number their tracks in the order of the list, fill their tags from their names, rename them from their tags, find and replace text in their fields, fill fields from other fields (the track number from a title like «01 Intro», say), give them the titles of a pasted track list, paste the tags copied from another file, or write a playlist of them. Selected folders can also be renamed from the tags of their files. A selected folder stands for every audio file inside it, in its subfolders too; tracks are numbered from 1 in each folder. A pattern like «%track% - %artist% - %title%» says where each field is in the name, and «%artist%/%album%/%track% - %title%» reads the two folders above the file as well.\n\nThe magnifying glass filters the list by name, artist or title, and the button beside it sorts it; «Show» in the menu keeps only the files with missing tags, or without a cover. When a file is opened from the list, the arrows at the top of the editor go to the previous or the next file.\n\nIn the editor, a field can hold several values, one per line. «More fields» shows the rest, and «Advanced» (with one file) every tag the file has, with the key of its format.\n\nNothing is written until you save. Then py-tagger reads the file again and checks that the sound is exactly the same. «Undo last save» puts the files of the last save, or the last renaming, back as they were.\n\nFiles opened from another app («Open with», «Share») can be saved only if that app allowed writing them.</string>
+    <!-- Más acciones (ideas de Kid3) -->
+    <string name="action_fill">Fill fields from fields</string>
+    <string name="action_tracks">Titles from a track list</string>
+    <string name="action_copy">Copy tags</string>
+    <string name="action_paste">Paste tags</string>
+    <string name="action_rename_folders">Rename folders from tags</string>
+    <string name="action_playlist">Make a playlist</string>
+    <string name="nothing_changes">Nothing would change.</string>
+    <plurals name="files_change">
+        <item quantity="one">%1$d file changes:</item>
+        <item quantity="other">%1$d files change:</item>
+    </plurals>
+    <string name="copy_one">Select one file to copy its tags.</string>
+    <string name="copy_nothing">This file has no tags to copy.</string>
+    <string name="copied">Tags of «%1$s» copied. Select files or folders and choose «Paste tags».</string>
+    <string name="paste_help">Tags copied from «%1$s». Paste these:</string>
+    <string-array name="fill_presets">
+        <item>Track number from title</item>
+        <item>Split «Artist - Title»</item>
+        <item>Artist → album artist</item>
+        <item>My own…</item>
+    </string-array>
+    <string-array name="fill_notes">
+        <item>Takes the number at the start of a title like «01 Intro», «01 - Intro» or «01. Intro» as the track number, and leaves the rest as the title.</item>
+        <item>Splits a title like «Artist - Title» into the artist and the title.</item>
+        <item>Copies the artist into the album artist.</item>
+        <item></item>
+    </string-array>
+    <string name="fill_from">Text made from the fields</string>
+    <string name="fill_reads">Read as</string>
+    <string name="fill_help" formatted="false">The first pattern makes a text from the fields of each file; the second reads it, as in File name → tags. Placeholders:</string>
+    <string name="fill_only_empty">Only fields that are empty</string>
+    <plurals name="tracks_help">
+        <item quantity="one">Paste a track list, one title per line: the titles go to the selected file.</item>
+        <item quantity="other">Paste a track list, one title per line: the titles go to the %1$d selected files, in the order of the list.</item>
+    </plurals>
+    <string name="tracks_hint">1. First title\n2. Second title\n…</string>
+    <string name="tracks_clean">Remove track numbers and times</string>
+    <plurals name="tracks_mismatch">
+        <item quantity="one">%1$d title for %2$d files: the other files stay as they are.</item>
+        <item quantity="other">%1$d titles for %2$d files: what is left over on either side stays as it is.</item>
+    </plurals>
+    <plurals name="read_count">
+        <item quantity="one">%1$d file read</item>
+        <item quantity="other">%1$d files read</item>
+    </plurals>
+    <string name="folder_help" formatted="false">Each folder takes the values that all the files in it share; a field that differs is left empty. Text in [ ] appears only if its placeholders have a value. %folder% is the name the folder has now. Placeholders:</string>
+    <string name="folder_taken">«%1$s» is taken: left as it is</string>
+    <string name="select_folders">Select one or more folders to rename them.</string>
+    <plurals name="playlist_help">
+        <item quantity="one">A playlist of %1$d file, written in the folder «%2$s». Its name:</item>
+        <item quantity="other">A playlist of the %1$d files, in the order of the list, written in the folder «%2$s». Its name:</item>
+    </plurals>
+    <plurals name="playlist_written">
+        <item quantity="one">«%1$s» written, with %2$d file.</item>
+        <item quantity="other">«%1$s» written, with %2$d files.</item>
+    </plurals>
+    <string name="playlist_exists">There is already a «%1$s» here. Replace it?</string>
+    <string name="replace">Replace</string>
+    <string name="number_start">Start at</string>
+    <string name="number_pad">Two digits (01, 02…)</string>
+    <string name="number_totals_only">Only the totals: leave the numbers as they are</string>
+    <string name="show_files">Show</string>
+    <string-array name="shows">
+        <item>All files</item>
+        <item>Files with missing tags</item>
+        <item>Files without a cover</item>
+    </string-array>
+    <string name="no_match_filter">No file here matches the filter.</string>
 </resources>

@@ -65,13 +65,13 @@ archivos firmados: [10.5281/zenodo.25057872](https://doi.org/10.5281/zenodo.2505
 Qué hace
 --------
 
-- Un explorador de la carpeta elegida una vez (y de sus subcarpetas), con
-  el formato y el título y el artista de cada archivo. La flecha de la
-  barra sube una carpeta, y la ruta bajo el título vuelve a cualquiera de
-  las de arriba. La lista se puede
-  filtrar por nombre, artista o título, y ordenar por nombre, título,
-  artista, número de pista o fecha. Los archivos también se pueden abrir
-  desde otra app, con «Abrir con» o «Compartir».
+- Un explorador de la carpeta elegida una vez (y de sus subcarpetas), con el
+  formato y el título y el artista de cada archivo. La flecha de la barra
+  sube una carpeta, y la ruta bajo el título vuelve a cualquiera de las de
+  arriba. La lista se puede filtrar por nombre, artista o título, y ordenar
+  por nombre, título, artista, número de pista o fecha; «Mostrar» deja solo
+  los archivos con etiquetas incompletas, o sin portada. Los archivos
+  también se pueden abrir desde otra app, con «Abrir con» o «Compartir».
 - Los campos de siempre: título, artista, álbum, artista del álbum, fecha,
   pista y disco (cada uno con su total), género (con los géneros de ID3
   para elegir) y comentario. «Más campos» añade compositor, letrista,
@@ -90,11 +90,22 @@ Qué hace
   archivos de audio que tiene debajo, a cualquier profundidad (hasta 1000
   archivos de una vez).
 - Numerar las pistas de los archivos seleccionados en el orden de la
-  lista, desde 1 en cada carpeta, con el total si se quiere.
+  lista, desde 1 (u otro número) en cada carpeta, con dos cifras si se
+  quiere y con el total; o poner solo los totales.
 - Nombre → etiquetas y etiquetas → nombre, con un patrón como
   `%track% - %artist% - %title%`, y una vista previa del primer archivo
   antes de hacer nada. En nombre → etiquetas, cada «/» es una carpeta de
-  las de encima del archivo: `%artist%/%album%/%track% - %title%`.
+  las de encima del archivo: `%artist%/%album%/%track% - %title%`. En
+  etiquetas → nombre, el texto entre corchetes aparece solo si sus campos
+  tienen valor: `%title%[ (%composer%)]`.
+- Copiar las etiquetas de un archivo y pegar los campos elegidos, y la
+  portada, en otros.
+- Llenar campos con otros: el número de pista desde un título como
+  «01 Intro», «Artista - Título» separado en dos, el artista copiado en el
+  artista del álbum, o un patrón propio.
+- Títulos de una lista de pistas pegada como texto, uno por renglón.
+- Nombrar carpetas según las etiquetas de sus archivos, y escribir una
+  lista de reproducción `.m3u` de la selección.
 - Buscar y reemplazar en un campo o en todos los de texto, con texto
   normal o una expresión regular, y después un cambio de mayúsculas, con
   una vista previa.

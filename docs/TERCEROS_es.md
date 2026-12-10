@@ -36,11 +36,12 @@ Son programas del mismo autor, Nicolas Vaughan, bajo la GPL 3 o posterior.
 | [py-record](https://github.com/nivaca/py-record) | La forma de la app: una ventana sin AndroidX, clara u oscura según el teléfono, el idioma elegido solo para la app, las licencias a la vista en la app; la compilación (Gradle, R8, la copia del APK firmado en `dist/` con su firma OpenPGP), el corredor de pruebas (`tools/test.sh`), las herramientas de publicación (`tools/release.py`, `tools/zenodo.py`, `tools/store_notes.py`, `tools/check_reproducible.py`) y la receta de F-Droid. Código copiado y adaptado. |
 | [py-metronome para Android](https://github.com/nivaca/py-metronome-android) y [py-tuner para Android](https://github.com/nivaca/py-tuner-android) | Por medio de py-record, adonde llegaron de ellos: las mismas herramientas de compilación y publicación. |
 
-De otro proyecto libre:
+De otros proyectos libres:
 
 | Proyecto | Autor | Licencia | Qué se tomó |
 |---|---|---|---|
 | [Mutagen](https://github.com/quodlibet/mutagen) | Joe Wreschnig, Michael Urman, Christoph Reiter y colaboradores | GPL-2.0-or-later | La manera de nombrar las claves en bruto en la vista avanzada: un comentario de ID3 como `COMM:descripción:idioma`, un marco de texto del usuario como `TXXX:descripción`, un elemento libre de MP4 como `----:mean:name`. Solo se leyeron su documentación y las claves que muestra; no se copió código. Mutagen revisa además, en las pruebas, los archivos que escribe py-tagger (véase abajo). |
+| [Kid3](https://kid3.kde.org) 3.10.2 | Urs Fleisch | GPL-2.0-or-later | Las ideas de varias herramientas para muchos archivos: copiar las etiquetas de un archivo y pegarlas en otros, llenar campos con otros (el número de pista desde un título, «Artista - Título» separado en dos), títulos de una lista de pistas dada como texto, numerar desde un número elegido o poner solo los totales, nombrar una carpeta según las etiquetas de sus archivos, una lista de reproducción de la selección, un filtro de archivos con etiquetas incompletas, y partes de un patrón que solo aparecen si sus campos tienen valor. Solo se leyeron su manual y su interfaz; no se copió código. |
 
 
 Documentos que sigue

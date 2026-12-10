@@ -2,7 +2,8 @@
 /*
  * La configuración de py-tagger: la versión de ID3v2 que se escribe en los
  * MP3, si se pide confirmar antes de guardar, si se conserva la fecha de
- * los archivos, y los últimos patrones de nombres usados.
+ * los archivos, y los últimos patrones de nombres usados (también el de
+ * las carpetas).
  *
  * Se guarda en las preferencias de la app como JSON. Un valor que falte o
  * no sirva vuelve al de fábrica, sin error.
@@ -21,6 +22,7 @@ data class Settings(
     // the last patterns, for the next time
     val fromName: String = "%track% - %title%",
     val toName: String = "%track% - %title%",
+    val folderName: String = "%albumartist% - %album%[ (%year%)]",
 ) {
     val options: Options get() = Options(id3Version = id3Version)
 
@@ -30,6 +32,7 @@ data class Settings(
         put("keep_dates", keepDates)
         put("from_name", fromName)
         put("to_name", toName)
+        put("folder_name", folderName)
     }.toString()
 
     companion object {
@@ -46,6 +49,7 @@ data class Settings(
                 keepDates = bool("keep_dates", d.keepDates),
                 fromName = str("from_name", d.fromName),
                 toName = str("to_name", d.toName),
+                folderName = str("folder_name", d.folderName),
             )
         }
     }

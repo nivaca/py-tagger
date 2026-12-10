@@ -19,6 +19,25 @@ música para Android. El código está en
 - La lista se puede filtrar por nombre, artista o título, y ordenar por
   nombre, título, artista, número de pista o fecha. Los números de los
   nombres se ordenan por su valor («No.2» antes de «No.10»).
+- Copiar las etiquetas de un archivo y pegar los campos elegidos (y la
+  portada) en otros archivos o carpetas.
+- Llenar campos con otros: el número de pista desde un título como
+  «01 Intro», un «Artista - Título» separado en dos, el artista copiado en
+  el artista del álbum, o una manera propia.
+- Títulos de una lista de pistas pegada como texto, sin los números ni
+  las duraciones que los acompañan.
+- Nombrar las carpetas seleccionadas según las etiquetas de sus archivos,
+  como en `%albumartist% - %album%[ (%year%)]`.
+- Escribir una lista de reproducción `.m3u` de los archivos o carpetas
+  seleccionados.
+- La numeración puede empezar en otro número, escribir dos cifras (01) o
+  poner solo los totales.
+- «Mostrar», en el menú, deja solo los archivos con etiquetas incompletas,
+  o los que no tienen portada.
+- En Etiquetas → nombre, el texto entre corchetes aparece solo si sus
+  marcadores tienen valor; todos los campos de «Más campos» (menos la
+  letra) son ahora marcadores.
+- Estas ideas vienen de Kid3, de Urs Fleisch.
 - Para subir: una flecha en la barra sube una carpeta, y las carpetas de
   la ruta, bajo el título, se pueden tocar para volver directo a ellas.
 - Un archivo abierto desde la lista muestra su lugar en ella («3 de 12»), y

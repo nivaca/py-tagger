@@ -33,7 +33,12 @@ el archivo la tiene, pero nunca se añade.
 Tras la versión 1.0, el uso con una discoteca de verdad pidió más: trabajar
 con carpetas enteras y sus subcarpetas (un artista con varios álbumes),
 buscar y reemplazar texto en los campos, filtrar y ordenar la lista, y
-pasar de un archivo al siguiente sin volver a ella.
+pasar de un archivo al siguiente sin volver a ella. Después, la lectura
+del manual de Kid3 (de Urs Fleisch, GPL 2 o posterior) trajo ocho ideas
+más: copiar y pegar etiquetas, llenar campos con otros, títulos de una
+lista de pistas pegada, más opciones al numerar, nombrar carpetas según
+las etiquetas, listas de reproducción, un filtro de etiquetas incompletas
+y partes opcionales en los patrones. De Kid3 no se copió código.
 
 ## Diseño
 
@@ -65,15 +70,17 @@ La parte de Android se reparte entre `MainActivity` (el explorador y la
 selección), `EditorActivity` (el editor de uno o varios archivos), `Raw.kt`
 (la vista avanzada), `Batch.kt` (numerar, patrones, buscar y reemplazar,
 confirmar, guardar, deshacer), `Replace.kt` (las reglas de reemplazo y
-los cambios de mayúsculas), `Work.kt` (el trabajo en segundo plano), `History.kt` (el último
+los cambios de mayúsculas), `Actions.kt` y `Helpers.kt` (las herramientas
+que vienen de Kid3: sus diálogos y su lógica, esta sin Android para
+probarla), `Work.kt` (el trabajo en segundo plano), `History.kt` (el último
 guardado, para deshacerlo) y `Docs.kt` (los archivos del Storage Access
 Framework).
 
 ## Implementación
 
 Está escrita en Kotlin, sin AndroidX, con las vistas del propio Android; el
-APK solo lleva la biblioteca estándar de Kotlin. Tiene unas 4980 líneas en
-la app, 710 en las pruebas y 2090 en las herramientas de publicación.
+APK solo lleva la biblioteca estándar de Kotlin. Tiene unas 5760 líneas en
+la app, 840 en las pruebas y 2090 en las herramientas de publicación.
 
 ### ID3
 
@@ -120,6 +127,16 @@ tildes ni mayúsculas y se ordena con los números de los nombres por su
 valor («No.2» antes de «No.10»). Para subir hay una flecha en la barra,
 como en las demás apps de Android, y las carpetas de la ruta son enlaces.
 
+### Patrones con partes opcionales
+
+Al nombrar una carpeta según sus archivos, cada marcador toma el valor que
+todos comparten, o nada. Para que eso no deje paréntesis vacíos, lo que va
+entre corchetes solo aparece si todos sus marcadores tienen valor
+(`%album%[ (%year%)]`); unos corchetes sin marcadores son texto. Llenar
+campos con otros arma un texto con un patrón y lo lee con otro, como se
+lee un nombre de archivo. Una lista de pistas pegada pierde sus duraciones
+y, si todos los renglones lo tienen, el número del principio.
+
 ### Fechas
 
 El Storage Access Framework no deja poner la fecha de un archivo, y
@@ -129,7 +146,7 @@ una fecha, lo dice y ofrece el permiso, o dejar de intentarlo.
 
 ## Validación
 
-Hay 34 pruebas en Kotlin, en la JVM, y 20 en Python, que `tools/test.sh`
+Hay 41 pruebas en Kotlin, en la JVM, y 20 en Python, que `tools/test.sh`
 corre en paralelo. Usan muestras de cada formato hechas con FFmpeg (MP3
 con ID3v2.3 y con 2.4 más ID3v1, FLAC, Ogg Vorbis, Opus, M4A con AAC antes
 y después de `moov`, y con ALAC). Cada muestra se lee, se escribe con
@@ -142,7 +159,8 @@ ninguna etiqueta. Otras pruebas arman a mano lo que las muestras no tienen
 (ID3v2.2, marcos desincronizados y comprimidos, tamaños sin «syncsafe»,
 UTF-16, géneros numerados), revisan el CRC y la numeración de las páginas
 Ogg y los FLAC con `flac -t`, y comprueban los patrones (también los que
-leen carpetas), buscar y reemplazar, el orden natural, los ajustes, el
+leen carpetas, y sus partes opcionales), buscar y reemplazar, el orden
+natural, las herramientas que vienen de Kid3, los ajustes, el
 historial para deshacer, la lista de cambios, el español de cada texto y
 las licencias. El análisis de Android (lint) no da errores.
 
@@ -158,7 +176,9 @@ claves en bruto, el gesto de volver cerraba el editor sin preguntar, la
 lista de nombres de muchos archivos era muy larga y el teclado quedaba
 abierto sobre la confirmación. Las carpetas, la búsqueda, el orden y las
 flechas del editor se probaron luego sin guardar nada, hasta cada
-confirmación, con los archivos de prueba comparados byte a byte después.
+confirmación, con los archivos de prueba comparados byte a byte después;
+las herramientas de Kid3, igual, sobre la música del autor, y una lista de
+reproducción escrita, leída y borrada.
 
 ## Plataforma
 

@@ -63,12 +63,12 @@ What it does
 ------------
 
 - A folder browser over the folder chosen once (and its subfolders), with
-  the format and the title and artist of each file. The arrow in the
-  toolbar goes up a folder, and the path under the title goes back to any
-  folder above. The list can be
-  filtered by name, artist or title, and sorted by name, title, artist,
-  track number or date. Files can also be
-  opened from another app, with "Open with" or "Share".
+  the format and the title and artist of each file. The arrow in the toolbar
+  goes up a folder, and the path under the title goes back to any folder
+  above. The list can be filtered by name, artist or title, and sorted by
+  name, title, artist, track number or date; "Show" keeps only the files
+  with missing tags, or without a cover. Files can also be opened from
+  another app, with "Open with" or "Share".
 - The usual fields: title, artist, album, album artist, date, track and
   disc (each with its total), genre (with the ID3 genres to choose from)
   and comment. "More fields" adds composer, lyricist, conductor, grouping,
@@ -86,11 +86,22 @@ What it does
   selected folder stands for every audio file under it, at any depth (up
   to 1,000 files at once).
 - Number the tracks of the selected files in the order of the list, from 1
-  in each folder, with the total if wanted.
+  (or another number) in each folder, with two digits if wanted and the
+  total; or set only the totals.
 - File name → tags and tags → file name, with a pattern such as
   `%track% - %artist% - %title%`, and a preview of the first file before
   anything is done. In file name → tags, each "/" stands for a folder above
-  the file: `%artist%/%album%/%track% - %title%`.
+  the file: `%artist%/%album%/%track% - %title%`. In tags → file name, text
+  in brackets appears only if its fields have a value:
+  `%title%[ (%composer%)]`.
+- Copy the tags of one file and paste the chosen fields, and the cover,
+  onto others.
+- Fill fields from other fields: the track number from a title like
+  "01 Intro", "Artist - Title" split in two, the artist copied to the album
+  artist, or a pattern of one's own.
+- Titles from a track list pasted as text, one per line.
+- Rename folders from the tags of their files, and write an `.m3u`
+  playlist of the selection.
 - Find and replace in one field or in every text field, with plain text or
   a regular expression, and then a change of case (Title Case, sentence
   case, lower or upper), with a preview.

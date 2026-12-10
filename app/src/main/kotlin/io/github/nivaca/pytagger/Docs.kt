@@ -3,7 +3,8 @@
  * Los archivos, a través del acceso a documentos de Android: la carpeta que
  * se eligió (un árbol, con permiso para escribir), sus subcarpetas y
  * archivos, abrir un documento para leer o escribir por posición, su
- * nombre, su fecha, y cambiarle el nombre.
+ * nombre, su fecha, cambiarle el nombre, y escribir un archivo de texto
+ * nuevo (una lista de reproducción).
  *
  * La fecha de modificación: Android no da una forma de ponerla a un
  * documento. Si el documento está en el almacenamiento del teléfono, se
@@ -176,6 +177,30 @@ object Docs {
         DocumentsContract.renameDocument(context.contentResolver, uri, name)
     } catch (_: Exception) {
         null
+    }
+
+    /** The URI of the file NAME in folder ID of TREE, whatever its kind, or null if there is none. */
+    fun child(context: Context, tree: Uri, id: String, name: String): Uri? {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id)
+        val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME)
+        context.contentResolver.query(children, columns, null, null, null)?.use { c ->
+            while (c.moveToNext()) {
+                // (los nombres se comparan como el sistema de archivos: sin mayúsculas)
+                if (c.getString(1).equals(name, ignoreCase = true)) return DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0))
+            }
+        }
+        return null
+    }
+
+    /** Writes TEXT, in UTF-8, as the file NAME of type MIME in folder ID of TREE, over the one there if any. */
+    fun writeText(context: Context, tree: Uri, id: String, name: String, mime: String, text: String) {
+        val uri = child(context, tree, id, name)
+            ?: DocumentsContract.createDocument(context.contentResolver,
+                DocumentsContract.buildDocumentUriUsingTree(tree, id), mime, name)
+            ?: throw IOException("cannot create $name")
+        // «wt»: lo de antes se borra
+        val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("cannot write $name")
+        out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
     }
 
     /** Where folder ID is, for the line under the title: "Music › Albums › One". */

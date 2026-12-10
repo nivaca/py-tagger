@@ -5,7 +5,9 @@
 <li>Título, artista, álbum, artista del álbum, fecha, pista y disco con sus totales, género y comentario; diez campos más a pedido; varios valores en un campo.</li>
 <li>Portadas: añadir una desde un JPEG o PNG, incrustada tal cual; guardarla como imagen; quitarla.</li>
 <li>Una vista avanzada de todas las etiquetas en bruto de un archivo, con la clave de su formato, para editar, borrar o añadir cualquiera; las desconocidas se conservan.</li>
-<li>Varios archivos a la vez, o carpetas enteras con sus subcarpetas: editar sus campos comunes, numerar sus pistas (desde 1 en cada carpeta), llenar sus etiquetas a partir de los nombres y las carpetas, renombrarlos a partir de las etiquetas, o buscar y reemplazar texto en sus campos, con una vista previa.</li>
+<li>Varios archivos a la vez, o carpetas enteras con sus subcarpetas: editar sus campos comunes, numerar sus pistas (desde 1 en cada carpeta), llenar sus etiquetas a partir de los nombres y las carpetas, renombrarlos a partir de las etiquetas, buscar y reemplazar texto en sus campos, llenar campos con otros, tomar los títulos de una lista de pistas pegada, o pegar las etiquetas copiadas de otro archivo, siempre con una vista previa.</li>
+<li>Carpetas nombradas según las etiquetas de sus archivos, y listas de reproducción .m3u.</li>
+<li>Un filtro de los archivos con etiquetas incompletas o sin portada.</li>
 <li>De un archivo al siguiente de la lista sin salir del editor.</li>
 <li>Una lista de los cambios para confirmar antes de guardar, y deshacer el último guardado o cambio de nombre.</li>
 <li>ID3v2.3 o 2.4 para MP3, según el ajuste; ID3v1 actualizado donde el archivo lo tiene, nunca añadido.</li>

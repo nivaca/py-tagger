@@ -17,6 +17,24 @@ Android. The source is on [GitHub](https://github.com/nivaca/py-tagger).
 - The list can be filtered by name, artist or title, and sorted by name,
   title, artist, track number or date. Numbers in names sort by their
   value ("No.2" before "No.10").
+- Copy the tags of one file and paste the fields chosen (and the cover)
+  onto other files or folders.
+- Fill fields from other fields: the track number from a title like
+  "01 Intro", an "Artist - Title" split in two, the artist copied to the
+  album artist, or a way of one's own.
+- Titles from a track list pasted as text, with the numbers and times
+  around them removed.
+- Rename the selected folders from the tags of their files, as in
+  `%albumartist% - %album%[ (%year%)]`.
+- Write an `.m3u` playlist of the selected files or folders.
+- Numbering can start at another number, write two digits (01), or set
+  only the totals.
+- "Show" in the menu keeps only the files with missing tags, or those
+  without a cover.
+- In Tags → file name, text in brackets appears only if its placeholders
+  have a value; every field of "More fields" (but the lyrics) is now a
+  placeholder.
+- These ideas come from Kid3, by Urs Fleisch.
 - Going up: an arrow in the toolbar goes up one folder, and the folders
   of the path under the title can be touched to go straight back to them.
 - A file opened from the list shows its place in it ("3 of 12"), and two

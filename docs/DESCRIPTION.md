@@ -6,8 +6,8 @@ FLAC, Ogg Vorbis and Opus), one file or many at once, without ever
 rewriting their sound. Nicolas Vaughan made it in December 2026. Like
 py-record, it has no desktop version behind it, but it was built in the same
 way as my other programs, and it took its build and its release tools from
-py-record; the current one is 1.0. Here I explain how it was made, in ten
-stages.
+py-record; the current one is 1.0. Here I explain how it was made, in
+eleven stages.
 
 py-tagger is free software, under the GNU General Public License, version
 3 or later. It carries only the Kotlin standard library (Apache License
@@ -306,10 +306,57 @@ as before. This found that the keyboard stayed open when moving to the next
 file, and that the label of "every text field" was cut in its menu.
 
 
+11. Ideas from Kid3
+-------------------
+
+Kid3, by Urs Fleisch (GPL 2 or later), is the desktop tagger I know best,
+and I went through its handbook and its interface for Android to see what
+py-tagger still lacked for work on whole albums. No code was taken from
+it: it is written in C++ on Qt and TagLib, and py-tagger has its own
+readers of tags. What came were ideas, eight of them, each shaped to the
+way py-tagger already worked (a preview, a list of changes to confirm, and
+"Undo last save").
+
+The tags of one file can be copied and pasted onto other files or folders,
+choosing the fields; the title, the track number, the ISRC and the lyrics
+are not chosen at first, since they seldom are the same in two files of an
+album. Fields can be filled from other fields: a text is made from some
+fields with a pattern, and read with another, in the same way as a file
+name is read. Three ways come ready (the track number from a title like
+"01 Intro", a title "Artist - Title" split in two, and the artist copied
+to the album artist), and a fourth is one's own. For that, the placeholders
+of the patterns grew to every field but the lyrics, and a placeholder that
+reads plain text may now take a "/", which in a file name parts folders.
+
+A track list can be pasted, one title a line, and its titles go to the
+selected files in their order. Lists copied from a booklet or a web page
+come with numbers and times around the titles, and these are removed; the
+numbers at the start only if every line has one, since otherwise "99
+Luftballons" would lose part of its name. Numbering can now start at
+another number, write two digits, or set only the totals.
+
+Selected folders can be renamed from the tags of their files: each
+placeholder takes the value that all the files share, or nothing if they
+differ. That made the patterns need parts that disappear when they are
+empty, so text in brackets now appears only if its placeholders have a
+value: `%albumartist% - %album%[ (%year%)]` gives no empty parentheses for
+an album whose files have different years. Brackets without placeholders
+stay as they are, as in "[Live]". A selection can also become an `.m3u`
+playlist, written in the folder shown, with paths relative to it. And
+"Show" in the menu keeps in the list only the files with missing tags
+(title, artist, album, date, track or genre), or those without a cover.
+
+On the phone, with my own music, I took each of these up to its
+confirmation and cancelled it there, and wrote one playlist, which I read
+and then deleted. Two labels were too long for their menu, and a count said
+"1 titles"; the dialogs where text is typed no longer close with a touch
+outside them, which lost a track list once.
+
+
 Testing
 -------
 
-There are 34 tests in Kotlin, run on the JVM, and 20 in Python. They use
+There are 41 tests in Kotlin, run on the JVM, and 20 in Python. They use
 samples of every format made with FFmpeg: MP3 with ID3v2.3, and with 2.4
 and an ID3v1 tag; FLAC; Ogg Vorbis; Opus; M4A with AAC, with the sound
 before and after `moov`, and with ALAC. Each sample is read, written with
@@ -324,6 +371,9 @@ the samples do not have: ID3v2.2, unsynchronised and compressed frames,
 checked for their CRC and numbering after a change of size; FLAC files
 checked with `flac -t`; and the patterns (those that read folders too),
 find and replace with its changes of case, the order of names with numbers,
+the tools that came from Kid3 (optional parts of patterns, fields from
+fields, track lists, numbering, names of folders, playlists, the filter of
+missing tags),
 the sizes of images, files that are not audio, the settings and the undo
 history in their JSON, the list of changes, the Spanish of every text, and
 the licences.
@@ -335,9 +385,10 @@ found byte for byte in the file, numbering of an Ogg and an Opus file
 and tags, undo of a save and of a renaming (the files back to their
 checksums), a file opened from another app, the Spanish interface, and the
 dates kept with "All files access". For the folders, the search, the
-sorting and the arrows of the editor, see the tenth stage.
+sorting and the arrows of the editor, see the tenth stage, and for the
+tools from Kid3, the eleventh.
 
 Without the texts of `LICENSES/`, the documentation, the sample files and
-Gradle's wrapper, py-tagger has 74 files of its own (code, layouts, texts,
-icons, build files, the store texts, tests and tools) with about 9,000
-lines: 4,980 of Kotlin in the app, 710 in its tests and 2,090 in the tools.
+Gradle's wrapper, py-tagger has 77 files of its own (code, layouts, texts,
+icons, build files, the store texts, tests and tools) with about 10,000
+lines: 5,760 of Kotlin in the app, 840 in its tests and 2,090 in the tools.

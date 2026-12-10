@@ -6,12 +6,14 @@
  * ella. Un toque en un archivo lo abre en el editor.
  * Mantener pulsado un archivo o una carpeta empieza la selección, para
  * editar varios juntos, numerarlos, pasar del nombre a las etiquetas y al
- * revés, o buscar y reemplazar. Una carpeta elegida vale por todo el audio
+ * revés, buscar y reemplazar, llenar campos con otros, poner una lista de
+ * pistas, copiar y pegar etiquetas, cambiar el nombre de carpetas o hacer
+ * una lista de reproducción. Una carpeta elegida vale por todo el audio
  * que tiene dentro, a cualquier profundidad.
  *
  * Bajo cada nombre va lo que dicen sus etiquetas (artista y título), que
  * se leen poco a poco, sin detener la ventana. La lista se puede filtrar
- * (por el nombre o por esas etiquetas) y ordenar.
+ * (por el nombre o por esas etiquetas, o por lo que les falta) y ordenar.
  */
 package io.github.nivaca.pytagger
 
@@ -54,6 +56,7 @@ class MainActivity : Activity() {
         private const val MENU_HELP = 6
         private const val MENU_SEARCH = 7
         private const val MENU_SORT = 8
+        private const val MENU_SHOW = 9
         // las acciones de la selección
         private const val ACT_EDIT = 11
         private const val ACT_NUMBER = 12
@@ -61,16 +64,28 @@ class MainActivity : Activity() {
         private const val ACT_TO_NAME = 14
         private const val ACT_ALL = 15
         private const val ACT_REPLACE = 16
+        private const val ACT_FILL = 17
+        private const val ACT_TRACKS = 18
+        private const val ACT_COPY = 19
+        private const val ACT_PASTE = 20
+        private const val ACT_RENAME_FOLDERS = 21
+        private const val ACT_PLAYLIST = 22
         // los órdenes de la lista, como en R.array.sorts
         private const val SORT_NAME = 0
         private const val SORT_TITLE = 1
         private const val SORT_ARTIST = 2
         private const val SORT_TRACK = 3
         private const val SORT_DATE = 4
+        // what the list shows, as in R.array.shows
+        private const val SHOW_ALL = 0
+        private const val SHOW_INCOMPLETE = 1
+        private const val SHOW_NO_COVER = 2
     }
 
-    /** What the tags of a file say: the line under its name, and what the list is sorted by. */
-    class Summary(val text: String, val title: String = "", val artist: String = "", val track: Int = Int.MAX_VALUE)
+    /** What the tags of a file say: the line under its name, what the list is sorted by, and whether it lacks some
+     * field or a cover (for the filters). */
+    class Summary(val text: String, val title: String = "", val artist: String = "", val track: Int = Int.MAX_VALUE,
+                  val incomplete: Boolean = false, val cover: Boolean = true)
 
     private lateinit var prefs: SharedPreferences
     private lateinit var list: ListView
@@ -86,6 +101,7 @@ class MainActivity : Activity() {
     private var entries = listOf<Entry>()
     private var query = ""
     private var sort = SORT_NAME
+    private var showing = SHOW_ALL
     private var searchItem: MenuItem? = null
     // lo que dicen las etiquetas de cada archivo, por URI y fecha, según se van leyendo
     private val summaries = HashMap<String, Summary>()
@@ -291,9 +307,12 @@ class MainActivity : Activity() {
         adapter.notifyDataSetChanged()
         when {
             all.isEmpty() -> showEmpty(getString(R.string.folder_empty), false)
+            entries.isEmpty() && query.isEmpty() -> showEmpty(getString(R.string.no_match_filter), false)
             entries.isEmpty() -> showEmpty(getString(R.string.no_match, query), false)
             else -> hideEmpty()
         }
+        // el filtro, bajo el título, para no olvidarlo
+        actionBar?.subtitle = if (showing == SHOW_ALL) null else resources.getStringArray(R.array.shows)[showing]
     }
 
     // Mientras llegan las etiquetas, la lista se rehace de vez en cuando, no con cada archivo
@@ -305,8 +324,13 @@ class MainActivity : Activity() {
 
     private fun arrange(found: List<Entry>): List<Entry> {
         val q = plain(query.trim())
-        val shown = if (q.isEmpty()) found else found.filter { e ->
+        var shown = if (q.isEmpty()) found else found.filter { e ->
             plain(e.name).contains(q) || (!e.folder && plain(summaries[key(e)]?.text ?: "").contains(q))
+        }
+        // Los filtros rápidos: solo los archivos ya leídos a los que les falta algo; las carpetas quedan
+        if (showing != SHOW_ALL) shown = shown.filter { e ->
+            val s = summaries[key(e)]
+            e.folder || s != null && (if (showing == SHOW_INCOMPLETE) s.incomplete else !s.cover)
         }
         val natural = Natural()
         val byName = Comparator<Entry> { a, b -> natural.compare(a.name, b.name) }
@@ -366,7 +390,8 @@ class MainActivity : Activity() {
                     val parts = listOf(f.format.label) + listOf(artist, title).filter { it.isNotEmpty() }.let {
                         if (it.isEmpty()) listOf(getString(R.string.no_tags)) else listOf(it.joinToString(" — "))
                     }
-                    Summary(parts.joinToString(" · "), title, artist, track)
+                    Summary(parts.joinToString(" · "), title, artist, track, Helpers.incomplete(f.format, f.tag),
+                        f.tag.pictures.isNotEmpty())
                 } catch (ex: Exception) {
                     Summary("⚠ " + Work.describe(this, ex))
                 }
@@ -375,7 +400,7 @@ class MainActivity : Activity() {
                     if (gen != generation) return@post
                     adapter.notifyDataSetChanged()
                     // Ordenar o filtrar por etiquetas: la lista se rehace cuando llegan
-                    if (sort != SORT_NAME && sort != SORT_DATE || query.isNotEmpty()) {
+                    if (sort != SORT_NAME && sort != SORT_DATE || query.isNotEmpty() || showing != SHOW_ALL) {
                         handler.removeCallbacks(reshow)
                         handler.postDelayed(reshow, 400)
                     }
@@ -436,11 +461,18 @@ class MainActivity : Activity() {
         override fun onCreateActionMode(m: ActionMode, menu: Menu): Boolean {
             mode = m
             menu.add(0, ACT_EDIT, 0, R.string.action_edit).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-            menu.add(0, ACT_NUMBER, 1, R.string.action_number)
-            menu.add(0, ACT_FROM_NAME, 2, R.string.action_from_name)
-            menu.add(0, ACT_TO_NAME, 3, R.string.action_to_name)
-            menu.add(0, ACT_REPLACE, 4, R.string.action_replace)
-            menu.add(0, ACT_ALL, 5, R.string.action_all)
+            menu.add(0, ACT_ALL, 1, R.string.action_all)
+            menu.add(0, ACT_NUMBER, 2, R.string.action_number)
+            menu.add(0, ACT_FROM_NAME, 3, R.string.action_from_name)
+            menu.add(0, ACT_TO_NAME, 4, R.string.action_to_name)
+            menu.add(0, ACT_FILL, 5, R.string.action_fill)
+            menu.add(0, ACT_REPLACE, 6, R.string.action_replace)
+            menu.add(0, ACT_TRACKS, 7, R.string.action_tracks)
+            menu.add(0, ACT_COPY, 8, R.string.action_copy)
+            // pegar, solo si hay algo copiado
+            if (Actions.clip != null) menu.add(0, ACT_PASTE, 9, R.string.action_paste)
+            menu.add(0, ACT_RENAME_FOLDERS, 10, R.string.action_rename_folders)
+            menu.add(0, ACT_PLAYLIST, 11, R.string.action_playlist)
             return true
         }
 
@@ -454,20 +486,44 @@ class MainActivity : Activity() {
         }
 
         override fun onActionItemClicked(m: ActionMode, item: MenuItem): Boolean {
-            if (item.itemId == ACT_ALL) {
-                for (i in entries.indices) list.setItemChecked(i, true)
-                return true
+            val picked = chosen()
+            val t = tree ?: return false
+            when (item.itemId) {
+                ACT_ALL -> {
+                    for (i in entries.indices) list.setItemChecked(i, true)
+                    return true
+                }
+                // copiar: de un archivo, uno solo
+                ACT_COPY -> {
+                    if (picked.size == 1 && !picked[0].folder) { Actions.copy(this@MainActivity, picked[0]); m.finish() }
+                    else toast(getString(R.string.copy_one))
+                    return true
+                }
+                // the folders themselves, not what they hold
+                ACT_RENAME_FOLDERS -> {
+                    val folders = picked.filter { it.folder }
+                    if (folders.isEmpty()) { toast(getString(R.string.select_folders)); return true }
+                    Actions.renameFolders(this@MainActivity, t, folders, all.filter { it.folder })
+                    m.finish()
+                    return true
+                }
             }
+            val here = stack.last()
+            val dirs = stack.map { Docs.folderName(it) }.filter { it != "/" }
             val action: (List<Entry>) -> Unit = when (item.itemId) {
                 ACT_EDIT -> { files -> edit(files) }
                 ACT_NUMBER -> { files -> Batch.number(this@MainActivity, files) }
                 ACT_FROM_NAME -> { files -> Batch.fromName(this@MainActivity, files) }
                 ACT_TO_NAME -> { files -> Batch.toName(this@MainActivity, files) }
                 ACT_REPLACE -> { files -> Batch.replace(this@MainActivity, files) }
+                ACT_FILL -> { files -> Actions.fill(this@MainActivity, files) }
+                ACT_TRACKS -> { files -> Actions.trackList(this@MainActivity, files) }
+                ACT_PASTE -> { files -> Actions.paste(this@MainActivity, files) }
+                ACT_PLAYLIST -> { files -> Actions.playlist(this@MainActivity, t, here, dirs, files) }
                 else -> return false
             }
             // Las carpetas se cambian por los archivos que tienen dentro
-            Batch.gather(this@MainActivity, tree, chosen(), action)
+            Batch.gather(this@MainActivity, tree, picked, action)
             m.finish()
             return true
         }
@@ -475,7 +531,7 @@ class MainActivity : Activity() {
         override fun onDestroyActionMode(m: ActionMode) {
             mode = null
             // what arrived during the selection may change the order now
-            if (sort != SORT_NAME || query.isNotEmpty()) handler.post(reshow)
+            if (sort != SORT_NAME || query.isNotEmpty() || showing != SHOW_ALL) handler.post(reshow)
         }
     }
 
@@ -509,6 +565,7 @@ class MainActivity : Activity() {
             }
         })
         menu.add(0, MENU_SORT, 1, R.string.sort).setIcon(R.drawable.ic_sort).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        menu.add(0, MENU_SHOW, 2, R.string.show_files)
         menu.add(0, MENU_FOLDER, 2, R.string.choose_folder)
         menu.add(0, MENU_UNDO, 3, R.string.undo)
         menu.add(0, MENU_SETTINGS, 4, R.string.settings)
@@ -523,6 +580,7 @@ class MainActivity : Activity() {
         // sin carpeta no hay nada que buscar ni ordenar
         menu.findItem(MENU_SEARCH)?.isVisible = tree != null
         menu.findItem(MENU_SORT)?.isVisible = tree != null
+        menu.findItem(MENU_SHOW)?.isVisible = tree != null
         return true
     }
 
@@ -534,6 +592,14 @@ class MainActivity : Activity() {
                 .setSingleChoiceItems(R.array.sorts, sort) { d, which ->
                     sort = which
                     prefs.edit().putInt("sort", sort).apply()
+                    d.dismiss()
+                    show()
+                }
+                .setNegativeButton(android.R.string.cancel, null).show()
+            // Los filtros rápidos: todos, los que tienen etiquetas incompletas, los que no tienen portada
+            MENU_SHOW -> AlertDialog.Builder(this).setTitle(R.string.show_files)
+                .setSingleChoiceItems(R.array.shows, showing) { d, which ->
+                    showing = which
                     d.dismiss()
                     show()
                 }

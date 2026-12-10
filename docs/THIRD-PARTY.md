@@ -37,11 +37,12 @@ later.
 | [py-record](https://github.com/nivaca/py-record) | The shape of the app: a window without AndroidX, light or dark as the phone, the language chosen for the app alone, the licences shown in the app; the build (Gradle, R8, the copy of the signed APK to `dist/` with its OpenPGP signature), the test runner (`tools/test.sh`), the release tools (`tools/release.py`, `tools/zenodo.py`, `tools/store_notes.py`, `tools/check_reproducible.py`) and the F-Droid recipe. Code copied and adapted. |
 | [py-metronome for Android](https://github.com/nivaca/py-metronome-android) and [py-tuner for Android](https://github.com/nivaca/py-tuner-android) | Through py-record, where they came from: the same build and release tools. |
 
-From another free project:
+From other free projects:
 
 | Project | Author | Licence | What was taken |
 |---|---|---|---|
 | [Mutagen](https://github.com/quodlibet/mutagen) | Joe Wreschnig, Michael Urman, Christoph Reiter and contributors | GPL-2.0-or-later | The way the raw keys are named in the advanced view: an ID3 comment as `COMM:description:language`, a user text frame as `TXXX:description`, a free-form MP4 item as `----:mean:name`. Only its documentation and the keys it prints were read; no code was copied. Mutagen also checks, in the tests, the files py-tagger writes (see below). |
+| [Kid3](https://kid3.kde.org) 3.10.2 | Urs Fleisch | GPL-2.0-or-later | The ideas of several tools for many files: copying the tags of one file and pasting them onto others, filling fields from other fields (the track number from a title, "Artist - Title" split in two), titles from a track list given as text, numbering from a chosen number or only the totals, renaming a folder from the tags of its files, a playlist of the selection, a filter for files with missing tags, and parts of a pattern that appear only when their fields have a value. Only its handbook and its interface were read; no code was copied. |
 
 
 Documents it follows

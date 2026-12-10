@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * Lo que se hace con varios archivos a la vez, desde la selección de la
- * lista: numerarlos (1 a N en cada carpeta, en el orden de la lista),
+ * lista: numerarlos (desde 1, u otro número, en cada carpeta, en el orden
+ * de la lista; o solo poner los totales),
  * llenar sus campos con su nombre (y sus carpetas) según un patrón,
  * cambiarles el nombre según sus etiquetas, y buscar y reemplazar en sus
  * campos. Una carpeta elegida vale por todos los archivos que tiene
@@ -214,6 +215,9 @@ object Batch {
     /** FILES grouped by the folder they are in, in the order each folder first comes. */
     fun byFolder(files: List<Entry>): List<List<Entry>> = files.groupBy { it.parent }.values.toList()
 
+    // las opciones de la última vez, mientras la app siga abierta
+    private var lastNumbering = Helpers.Numbering()
+
     fun number(activity: MainActivity, files: List<Entry>) {
         val n = files.size
         val folders = byFolder(files).size
@@ -227,13 +231,39 @@ object Batch {
             text = if (folders > 1) activity.resources.getQuantityString(R.plurals.number_help_folders, folders, n, folders)
             else activity.resources.getQuantityString(R.plurals.number_help, n, n)
         })
+        // the first number, from 1 unless said otherwise
+        val startRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        startRow.addView(TextView(activity).apply { setText(R.string.number_start) })
+        val start = EditText(activity).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText(lastNumbering.start.toString())
+            minEms = 3
+        }
+        startRow.addView(start)
+        col.addView(startRow)
+        val pad = CheckBox(activity).apply { setText(R.string.number_pad); isChecked = lastNumbering.pad }
+        col.addView(pad)
         val total = CheckBox(activity).apply {
             text = if (folders > 1) activity.getString(R.string.number_total_folders) else activity.getString(R.string.number_total, n)
-            isChecked = true
+            isChecked = lastNumbering.total
         }
         col.addView(total)
-        AlertDialog.Builder(activity).setTitle(R.string.action_number).setView(col)
+        // Solo los totales: los números se quedan como están
+        val totalsOnly = CheckBox(activity).apply { setText(R.string.number_totals_only); isChecked = lastNumbering.totalsOnly }
+        col.addView(totalsOnly)
+        fun enable() {
+            val numbers = !totalsOnly.isChecked
+            start.isEnabled = numbers
+            pad.isEnabled = numbers
+            total.isEnabled = numbers
+        }
+        totalsOnly.setOnCheckedChangeListener { _, _ -> enable() }
+        enable()
+        AlertDialog.Builder(activity).setTitle(R.string.action_number).setView(ScrollView(activity).apply { addView(col) })
             .setPositiveButton(android.R.string.ok) { _, _ ->
+                val how = Helpers.Numbering(start.text.toString().toIntOrNull()?.coerceIn(0, 9999) ?: 1, pad.isChecked,
+                    total.isChecked, totalsOnly.isChecked)
+                lastNumbering = how
                 load(activity, files) { loaded ->
                     val jobs = mutableListOf<Job>()
                     val lines = mutableListOf<String>()
@@ -242,10 +272,11 @@ object Batch {
                         // the name of the folder, above its files
                         if (groups.size > 1) lines += "📁 " + (group[0].entry.dirs.lastOrNull() ?: "")
                         for ((i, l) in group.withIndex()) {
-                            var t = Fields.set(l.file.format, l.file.tag, Field.TRACK, listOf((i + 1).toString()))
-                            if (total.isChecked) t = Fields.set(l.file.format, t, Field.TRACK_TOTAL, listOf(group.size.toString()))
+                            val t = Helpers.numbered(l.file.format, l.file.tag, how, i, group.size)
                             jobs += Job(l.uri, l.name, l.file, t)
-                            lines += "${i + 1}" + (if (total.isChecked) "/${group.size}" else "") + "   ${l.name}"
+                            val num = Fields.get(l.file.format, t, Field.TRACK).firstOrNull() ?: ""
+                            val all = Fields.get(l.file.format, t, Field.TRACK_TOTAL).firstOrNull() ?: ""
+                            lines += num + (if (all.isNotEmpty()) "/$all" else "") + "   ${l.name}"
                         }
                     }
                     confirm(activity, activity.getString(R.string.action_number), lines, R.string.save) {

@@ -200,7 +200,7 @@
     </plurals>
     <string name="number_total_folders">Poner también el total (los archivos de cada carpeta)</string>
     <string name="pattern_help">El texto fuera de los marcadores debe estar en el nombre tal cual. Cada «/» es una carpeta de las que hay encima del archivo: así el artista o el álbum se pueden leer en las carpetas. Marcadores:</string>
-    <string name="pattern_help_name">Los marcadores se cambian por las etiquetas de cada archivo; el resto queda tal cual. Marcadores:</string>
+    <string name="pattern_help_name" formatted="false">Los marcadores se cambian por las etiquetas de cada archivo; el resto queda tal cual. El texto entre [ ] aparece solo si sus marcadores tienen valor: «%title%[ (%composer%)]». Marcadores:</string>
     <string name="pattern_no_match">El nombre no se ajusta al patrón.</string>
     <string name="pattern_unknown">Marcadores desconocidos: %1$s</string>
     <string name="pattern_skipped">no se ajusta al patrón: queda como está</string>
@@ -279,5 +279,80 @@
     <string name="language_system">El del sistema</string>
 
     <!-- Ayuda -->
-    <string name="help_text" formatted="false">Elija una carpeta con el menú. Toque una carpeta para entrar en ella; la flecha de arriba a la izquierda (o Atrás) sube una carpeta, y una carpeta de la ruta, bajo el título, lleva directo a ella. Toque un archivo para editar sus etiquetas.\n\nMantenga pulsado un archivo o una carpeta para seleccionarlo, y toque otros: con varios archivos puede editarlos juntos, numerar sus pistas en el orden de la lista, llenar sus etiquetas con su nombre, cambiarles el nombre según sus etiquetas, o buscar y reemplazar texto en sus campos. Una carpeta elegida vale por todos los archivos de audio que tiene dentro, también en sus subcarpetas; las pistas se numeran desde 1 en cada carpeta. Un patrón como «%track% - %artist% - %title%» dice dónde va cada campo en el nombre, y «%artist%/%album%/%track% - %title%» lee además las dos carpetas que hay encima del archivo.\n\nLa lupa filtra la lista por nombre, artista o título, y el botón de al lado la ordena. Si un archivo se abre desde la lista, las flechas de arriba del editor pasan al archivo anterior o al siguiente.\n\nEn el editor, un campo puede tener varios valores, uno por renglón. «Más campos» muestra los demás, y «Avanzado» (con un archivo) todas las etiquetas que tiene, con la clave de su formato.\n\nNada se escribe hasta que guarde. Entonces py-tagger lee otra vez el archivo y comprueba que el sonido sea exactamente el mismo. «Deshacer el último guardado» deja los archivos del último guardado, o del último cambio de nombres, como estaban.\n\nLos archivos abiertos desde otra app («Abrir con», «Compartir») solo se pueden guardar si esa app permite escribirlos.</string>
+    <string name="help_text" formatted="false">Elija una carpeta con el menú. Toque una carpeta para entrar en ella; la flecha de arriba a la izquierda (o Atrás) sube una carpeta, y una carpeta de la ruta, bajo el título, lleva directo a ella. Toque un archivo para editar sus etiquetas.\n\nMantenga pulsado un archivo o una carpeta para seleccionarlo, y toque otros: con varios archivos puede editarlos juntos, numerar sus pistas en el orden de la lista, llenar sus etiquetas con su nombre, cambiarles el nombre según sus etiquetas, buscar y reemplazar texto en sus campos, llenar campos con otros (el número de pista con un título como «01 Intro», por ejemplo), ponerles los títulos de una lista de pistas pegada, pegarles las etiquetas copiadas de otro archivo, o escribir una lista de reproducción con ellos. A las carpetas seleccionadas también se les puede dar un nombre según las etiquetas de sus archivos. Una carpeta elegida vale por todos los archivos de audio que tiene dentro, también en sus subcarpetas; las pistas se numeran desde 1 en cada carpeta. Un patrón como «%track% - %artist% - %title%» dice dónde va cada campo en el nombre, y «%artist%/%album%/%track% - %title%» lee además las dos carpetas que hay encima del archivo.\n\nLa lupa filtra la lista por nombre, artista o título, y el botón de al lado la ordena; «Mostrar», en el menú, deja solo los archivos con etiquetas incompletas, o sin portada. Si un archivo se abre desde la lista, las flechas de arriba del editor pasan al archivo anterior o al siguiente.\n\nEn el editor, un campo puede tener varios valores, uno por renglón. «Más campos» muestra los demás, y «Avanzado» (con un archivo) todas las etiquetas que tiene, con la clave de su formato.\n\nNada se escribe hasta que guarde. Entonces py-tagger lee otra vez el archivo y comprueba que el sonido sea exactamente el mismo. «Deshacer el último guardado» deja los archivos del último guardado, o del último cambio de nombres, como estaban.\n\nLos archivos abiertos desde otra app («Abrir con», «Compartir») solo se pueden guardar si esa app permite escribirlos.</string>
+    <!-- Más acciones (ideas de Kid3) -->
+    <string name="action_fill">Llenar campos con otros</string>
+    <string name="action_tracks">Títulos de una lista de pistas</string>
+    <string name="action_copy">Copiar las etiquetas</string>
+    <string name="action_paste">Pegar las etiquetas</string>
+    <string name="action_rename_folders">Nombrar carpetas según las etiquetas</string>
+    <string name="action_playlist">Hacer una lista de reproducción</string>
+    <string name="nothing_changes">Nada cambiaría.</string>
+    <plurals name="files_change">
+        <item quantity="one">Cambia %1$d archivo:</item>
+        <item quantity="many">Cambian %1$d archivos:</item>
+        <item quantity="other">Cambian %1$d archivos:</item>
+    </plurals>
+    <string name="copy_one">Seleccione un solo archivo para copiar sus etiquetas.</string>
+    <string name="copy_nothing">Este archivo no tiene etiquetas que copiar.</string>
+    <string name="copied">Etiquetas de «%1$s» copiadas. Seleccione archivos o carpetas y elija «Pegar las etiquetas».</string>
+    <string name="paste_help">Etiquetas copiadas de «%1$s». Pegar estas:</string>
+    <string-array name="fill_presets">
+        <item>Número de pista del título</item>
+        <item>Separar «Artista - Título»</item>
+        <item>Artista → artista del álbum</item>
+        <item>A mi manera…</item>
+    </string-array>
+    <string-array name="fill_notes">
+        <item>Toma el número del principio de un título como «01 Intro», «01 - Intro» o «01. Intro» como número de pista, y deja el resto como título.</item>
+        <item>Separa un título como «Artista - Título» en el artista y el título.</item>
+        <item>Copia el artista en el artista del álbum.</item>
+        <item></item>
+    </string-array>
+    <string name="fill_from">Texto hecho con los campos</string>
+    <string name="fill_reads">Leído como</string>
+    <string name="fill_help" formatted="false">El primer patrón arma un texto con los campos de cada archivo; el segundo lo lee, como en Nombre → etiquetas. Marcadores:</string>
+    <string name="fill_only_empty">Solo los campos vacíos</string>
+    <plurals name="tracks_help">
+        <item quantity="one">Pegue una lista de pistas, un título por renglón: el título va al archivo seleccionado.</item>
+        <item quantity="many">Pegue una lista de pistas, un título por renglón: los títulos van a los %1$d archivos seleccionados, en el orden de la lista.</item>
+        <item quantity="other">Pegue una lista de pistas, un título por renglón: los títulos van a los %1$d archivos seleccionados, en el orden de la lista.</item>
+    </plurals>
+    <string name="tracks_hint">1. Primer título\n2. Segundo título\n…</string>
+    <string name="tracks_clean">Quitar los números de pista y las duraciones</string>
+    <plurals name="tracks_mismatch">
+        <item quantity="one">%1$d título para %2$d archivos: los demás archivos quedan como están.</item>
+        <item quantity="many">%1$d títulos para %2$d archivos: lo que sobre de uno u otro lado queda como está.</item>
+        <item quantity="other">%1$d títulos para %2$d archivos: lo que sobre de uno u otro lado queda como está.</item>
+    </plurals>
+    <plurals name="read_count">
+        <item quantity="one">%1$d archivo leído</item>
+        <item quantity="many">%1$d archivos leídos</item>
+        <item quantity="other">%1$d archivos leídos</item>
+    </plurals>
+    <string name="folder_help" formatted="false">Cada carpeta toma los valores que comparten todos sus archivos; un campo que difiere queda vacío. El texto entre [ ] aparece solo si sus marcadores tienen valor. %folder% es el nombre que la carpeta tiene ahora. Marcadores:</string>
+    <string name="folder_taken">«%1$s» ya existe: se deja como está</string>
+    <string name="select_folders">Seleccione una o más carpetas para cambiarles el nombre.</string>
+    <plurals name="playlist_help">
+        <item quantity="one">Una lista de reproducción de %1$d archivo, en la carpeta «%2$s». Su nombre:</item>
+        <item quantity="many">Una lista de reproducción de los %1$d archivos, en el orden de la lista, en la carpeta «%2$s». Su nombre:</item>
+        <item quantity="other">Una lista de reproducción de los %1$d archivos, en el orden de la lista, en la carpeta «%2$s». Su nombre:</item>
+    </plurals>
+    <plurals name="playlist_written">
+        <item quantity="one">«%1$s» escrita, con %2$d archivo.</item>
+        <item quantity="many">«%1$s» escrita, con %2$d archivos.</item>
+        <item quantity="other">«%1$s» escrita, con %2$d archivos.</item>
+    </plurals>
+    <string name="playlist_exists">Ya hay una «%1$s» aquí. ¿Reemplazarla?</string>
+    <string name="replace">Reemplazar</string>
+    <string name="number_start">Empezar en</string>
+    <string name="number_pad">Dos cifras (01, 02…)</string>
+    <string name="number_totals_only">Solo los totales: dejar los números como están</string>
+    <string name="show_files">Mostrar</string>
+    <string-array name="shows">
+        <item>Todos los archivos</item>
+        <item>Archivos con etiquetas incompletas</item>
+        <item>Archivos sin portada</item>
+    </string-array>
+    <string name="no_match_filter">Aquí ningún archivo coincide con el filtro.</string>
 </resources>
