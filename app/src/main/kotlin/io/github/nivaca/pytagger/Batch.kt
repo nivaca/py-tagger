@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * Lo que se hace con varios archivos a la vez, desde la selección de la
- * lista: numerarlos (1 a N, en el orden de la lista), llenar sus campos
- * con su nombre según un patrón, y cambiarles el nombre según sus
- * etiquetas. También lo que comparten con el editor: la barra de progreso,
+ * lista: numerarlos (1 a N en cada carpeta, en el orden de la lista),
+ * llenar sus campos con su nombre (y sus carpetas) según un patrón,
+ * cambiarles el nombre según sus etiquetas, y buscar y reemplazar en sus
+ * campos. Una carpeta elegida vale por todos los archivos que tiene
+ * dentro, a cualquier profundidad.
+ *
+ * También lo que comparten con el editor: la barra de progreso,
  * la confirmación de lo que se va a escribir, el informe de lo que pasó y
  * «Deshacer».
  */
@@ -21,11 +25,14 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ArrayAdapter
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 
-/** A dialog with a bar, while files are read or saved; it cannot be closed by hand. */
-class Progress(activity: Activity, title: String, private val total: Int) {
+/** A dialog with a bar, while files are read or saved. It cannot be closed by hand; with CANCEL, it has a button
+ * that calls it. */
+class Progress(activity: Activity, title: String, private val total: Int, cancel: (() -> Unit)? = null) {
     private val bar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
         max = maxOf(1, total)
         isIndeterminate = total <= 1
@@ -41,7 +48,9 @@ class Progress(activity: Activity, title: String, private val total: Int) {
             addView(bar)
             addView(text)
         }
-        dialog = AlertDialog.Builder(activity).setTitle(title).setView(col).setCancelable(false).show()
+        val b = AlertDialog.Builder(activity).setTitle(title).setView(col).setCancelable(false)
+        if (cancel != null) b.setNegativeButton(android.R.string.cancel) { _, _ -> cancel() }
+        dialog = b.show()
         set(0)
     }
 
@@ -50,14 +59,52 @@ class Progress(activity: Activity, title: String, private val total: Int) {
         if (total > 1) text.text = "$n / $total"
     }
 
+    /** A line under the bar, when there is no total (how many files were found, say). */
+    fun say(line: String) { text.text = line }
+
     fun done() = dialog.dismiss()
 }
 
 object Batch {
     private fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    /** A loaded file: where it is, its name and its tags. */
-    class Loaded(val uri: Uri, val name: String, val file: TagFile)
+    // Más archivos de una vez no caben en la memoria (sus portadas se leen con las etiquetas)
+    const val MAX_FILES = 1000
+
+    /** A loaded file: its entry in the list, and its tags. */
+    class Loaded(val entry: Entry, val file: TagFile) {
+        val uri: Uri get() = entry.uri
+        val name: String get() = entry.name
+    }
+
+    /**
+     * The audio files of the entries CHOSEN in TREE, folders replaced by every file under them; then THEN, with
+     * them. A search through folders shows a bar that can be cancelled; too many files, or none, are told.
+     */
+    fun gather(activity: Activity, tree: Uri?, chosen: List<Entry>, then: (List<Entry>) -> Unit) {
+        fun go(files: List<Entry>) = when {
+            files.isEmpty() -> activity.toast(activity.getString(R.string.no_audio_in_folders))
+            files.size > MAX_FILES -> AlertDialog.Builder(activity).setTitle(R.string.too_many_title)
+                .setMessage(activity.getString(R.string.too_many_files, files.size, MAX_FILES))
+                .setPositiveButton(android.R.string.ok, null).show()
+            else -> then(files)
+        }
+        // Sin carpetas no hay nada que buscar
+        if (tree == null || chosen.none { it.folder }) { go(chosen.filter { !it.folder }); return }
+        // «Cancelar» lo pide desde la ventana; la búsqueda lo mira en su hilo
+        val stopped = java.util.concurrent.atomic.AtomicBoolean(false)
+        val bar = Progress(activity, activity.getString(R.string.gathering), 0) { stopped.set(true) }
+        Work.run({
+            Docs.files(activity, tree, chosen, { n ->
+                Work.post { bar.say(activity.resources.getQuantityString(R.plurals.found, n, n)) }
+            }) { stopped.get() }
+        }) { r ->
+            bar.done()
+            if (stopped.get()) return@run
+            r.onFailure { activity.toast(Work.describe(activity, it)) }
+            r.onSuccess { go(it) }
+        }
+    }
 
     /**
      * Reads the tags of FILES in the background, with a bar; DONE gets the files that read (in their order).
@@ -67,7 +114,7 @@ object Batch {
         val bar = Progress(activity, activity.getString(R.string.reading), files.size)
         Work.run({
             files.mapIndexed { i, e ->
-                val r = runCatching { Loaded(e.uri, e.name, Work.read(activity, e.uri)) }
+                val r = runCatching { Loaded(e, Work.read(activity, e.uri)) }
                 Work.post { bar.set(i + 1) }
                 e.name to r
             }
@@ -164,25 +211,43 @@ object Batch {
 
     // --- numerar
 
+    /** FILES grouped by the folder they are in, in the order each folder first comes. */
+    fun byFolder(files: List<Entry>): List<List<Entry>> = files.groupBy { it.parent }.values.toList()
+
     fun number(activity: MainActivity, files: List<Entry>) {
         val n = files.size
+        val folders = byFolder(files).size
         val col = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             val pad = activity.dp(24)
             setPadding(pad, activity.dp(8), pad, 0)
         }
-        col.addView(TextView(activity).apply { text = activity.resources.getQuantityString(R.plurals.number_help, n, n) })
-        val total = CheckBox(activity).apply { text = activity.getString(R.string.number_total, n); isChecked = true }
+        // Con varias carpetas, cada una se numera aparte: una carpeta, un disco
+        col.addView(TextView(activity).apply {
+            text = if (folders > 1) activity.resources.getQuantityString(R.plurals.number_help_folders, folders, n, folders)
+            else activity.resources.getQuantityString(R.plurals.number_help, n, n)
+        })
+        val total = CheckBox(activity).apply {
+            text = if (folders > 1) activity.getString(R.string.number_total_folders) else activity.getString(R.string.number_total, n)
+            isChecked = true
+        }
         col.addView(total)
         AlertDialog.Builder(activity).setTitle(R.string.action_number).setView(col)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 load(activity, files) { loaded ->
-                    val jobs = loaded.mapIndexed { i, l ->
-                        var t = Fields.set(l.file.format, l.file.tag, Field.TRACK, listOf((i + 1).toString()))
-                        if (total.isChecked) t = Fields.set(l.file.format, t, Field.TRACK_TOTAL, listOf(loaded.size.toString()))
-                        Job(l.uri, l.name, l.file, t)
+                    val jobs = mutableListOf<Job>()
+                    val lines = mutableListOf<String>()
+                    val groups = loaded.groupBy { it.entry.parent }.values
+                    for (group in groups) {
+                        // the name of the folder, above its files
+                        if (groups.size > 1) lines += "📁 " + (group[0].entry.dirs.lastOrNull() ?: "")
+                        for ((i, l) in group.withIndex()) {
+                            var t = Fields.set(l.file.format, l.file.tag, Field.TRACK, listOf((i + 1).toString()))
+                            if (total.isChecked) t = Fields.set(l.file.format, t, Field.TRACK_TOTAL, listOf(group.size.toString()))
+                            jobs += Job(l.uri, l.name, l.file, t)
+                            lines += "${i + 1}" + (if (total.isChecked) "/${group.size}" else "") + "   ${l.name}"
+                        }
                     }
-                    val lines = jobs.mapIndexed { i, j -> "${i + 1}" + (if (total.isChecked) "/${loaded.size}" else "") + "   ${j.name}" }
                     confirm(activity, activity.getString(R.string.action_number), lines, R.string.save) {
                         save(activity, jobs) { activity.reload() }
                     }
@@ -223,30 +288,32 @@ object Batch {
             .setNegativeButton(android.R.string.cancel, null).show()
     }
 
-    /** What PATTERN reads in NAME, as a line ("Track: 3 · Title: Song"), or why not. */
-    private fun parsed(activity: Activity, pattern: String, name: String): String {
+    /** What PATTERN reads in file E, as a line ("Track: 3 · Title: Song"), or why not. */
+    private fun parsed(activity: Activity, pattern: String, e: Entry): String {
         val bad = Patterns.unknown(pattern)
         if (bad.isNotEmpty()) return activity.getString(R.string.pattern_unknown, bad.joinToString(", ") { "%$it%" })
-        val m = Patterns.parse(pattern, name) ?: return activity.getString(R.string.pattern_no_match)
+        val m = Patterns.parse(pattern, e.name, e.dirs) ?: return activity.getString(R.string.pattern_no_match)
         return m.entries.joinToString(" · ") { (f, v) -> Text.label(activity, f) + ": " + v }
     }
 
     fun fromName(activity: MainActivity, files: List<Entry>) {
-        val first = files.first().name
+        val first = files.first()
+        // la vista previa muestra también las carpetas que lee el patrón
         patternDialog(activity, R.string.action_from_name, R.string.pattern_help, Prefs.get(activity).fromName,
-            { p -> "$first\n→ " + parsed(activity, p, first) }) { pattern ->
+            { p -> Patterns.subject(p, first.name, first.dirs) + "\n→ " + parsed(activity, p, first) }) { pattern ->
             if (Patterns.unknown(pattern).isNotEmpty()) return@patternDialog
             Prefs.put(activity, Prefs.get(activity).copy(fromName = pattern))
             load(activity, files) { loaded ->
                 val jobs = mutableListOf<Job>()
                 val lines = mutableListOf<String>()
                 for (l in loaded) {
-                    val m = Patterns.parse(pattern, l.name)
-                    if (m == null) { lines += "${l.name}\n   " + activity.getString(R.string.pattern_skipped); continue }
+                    val shown = Patterns.subject(pattern, l.name, l.entry.dirs)
+                    val m = Patterns.parse(pattern, l.name, l.entry.dirs)
+                    if (m == null) { lines += "$shown\n   " + activity.getString(R.string.pattern_skipped); continue }
                     var t = l.file.tag
                     for ((f, v) in m) t = Fields.set(l.file.format, t, f, listOf(v))
                     jobs += Job(l.uri, l.name, l.file, t)
-                    lines += "${l.name}\n   " + m.entries.joinToString(" · ") { (f, v) -> Text.label(activity, f) + ": " + v }
+                    lines += "$shown\n   " + m.entries.joinToString(" · ") { (f, v) -> Text.label(activity, f) + ": " + v }
                 }
                 confirm(activity, activity.getString(R.string.action_from_name), lines, R.string.save) {
                     save(activity, jobs) { activity.reload() }
@@ -270,11 +337,11 @@ object Batch {
                 Prefs.put(activity, Prefs.get(activity).copy(toName = pattern))
                 val renames = mutableListOf<Triple<Uri, String, String>>()
                 val lines = mutableListOf<String>()
-                // dos archivos no pueden quedar con el mismo nombre
+                // dos archivos de una misma carpeta no pueden quedar con el mismo nombre
                 val taken = mutableSetOf<String>()
                 for (l in loaded) {
                     val new = name(pattern, l)
-                    if (new == null || !taken.add(new.lowercase())) {
+                    if (new == null || !taken.add(l.entry.parent + "/" + new.lowercase())) {
                         lines += "${l.name}\n   " + activity.getString(R.string.pattern_empty)
                         continue
                     }
@@ -294,5 +361,112 @@ object Batch {
                 }
             }
         }
+    }
+
+    // --- buscar y reemplazar
+
+    // lo último que se pidió, para la próxima vez (mientras la app siga abierta)
+    private var lastRule = Rule("", "")
+    private var lastField = 0
+
+    fun replace(activity: MainActivity, files: List<Entry>) {
+        load(activity, files) { loaded ->
+            if (loaded.isNotEmpty()) replaceDialog(activity, loaded)
+        }
+    }
+
+    private fun replaceDialog(activity: MainActivity, loaded: List<Loaded>) {
+        val col = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = activity.dp(24)
+            setPadding(pad, activity.dp(8), pad, 0)
+        }
+        fun small(text: Int) = TextView(activity).apply {
+            setText(text)
+            setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small)
+            setPadding(0, activity.dp(10), 0, 0)
+        }
+        // En qué campos: todos los de texto, o uno
+        col.addView(small(R.string.replace_in))
+        val fieldChoices = listOf(activity.getString(R.string.replace_all_fields)) + Field.entries.map { Text.label(activity, it) }
+        val fields = Spinner(activity).apply {
+            adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, fieldChoices)
+            setSelection(lastField)
+        }
+        col.addView(fields)
+        val find = EditText(activity).apply { hint = activity.getString(R.string.replace_find); setSingleLine(); setText(lastRule.find) }
+        val with = EditText(activity).apply { hint = activity.getString(R.string.replace_with); setSingleLine(); setText(lastRule.with) }
+        col.addView(find)
+        col.addView(with)
+        val matchCase = CheckBox(activity).apply { setText(R.string.replace_match_case); isChecked = lastRule.matchCase }
+        val regex = CheckBox(activity).apply { setText(R.string.replace_regex); isChecked = lastRule.regex }
+        col.addView(matchCase)
+        col.addView(regex)
+        // then, the case
+        col.addView(small(R.string.replace_case))
+        val case = Spinner(activity).apply {
+            adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item,
+                activity.resources.getStringArray(R.array.case_changes))
+            setSelection(lastRule.case.ordinal)
+        }
+        col.addView(case)
+        val preview = TextView(activity).apply { setPadding(0, activity.dp(12), 0, 0) }
+        col.addView(preview)
+
+        fun rule() = Rule(find.text.toString(), with.text.toString(), matchCase.isChecked, regex.isChecked,
+            CaseChange.entries[case.selectedItemPosition])
+        fun chosenFields() = if (fields.selectedItemPosition == 0) Replace.TEXT_FIELDS
+            else listOf(Field.entries[fields.selectedItemPosition - 1])
+        // Lo que cambia en cada archivo: sus etiquetas nuevas, o null si nada cambia
+        fun results(r: Rule): List<Pair<Loaded, Tag>> = loaded.mapNotNull { l ->
+            val t = Replace.tag(l.file.format, l.file.tag, chosenFields(), r)
+            if (t == l.file.tag) null else l to t
+        }
+        fun change(l: Loaded, t: Tag): List<String> = Diffs.of(l.file.format, l.file.tag, t).fields.map { (f, old, new) ->
+            Text.label(activity, f) + ": «" + old + "» → «" + new + "»"
+        }
+        fun refresh() {
+            val r = rule()
+            preview.text = try {
+                r.check()
+                val found = results(r)
+                if (found.isEmpty()) activity.getString(R.string.replace_nothing)
+                else activity.resources.getQuantityString(R.plurals.replace_count, found.size, found.size) + "\n" +
+                    found.take(3).joinToString("\n") { (l, t) -> l.name + "\n   " + change(l, t).joinToString("\n   ") }
+            } catch (e: java.util.regex.PatternSyntaxException) {
+                activity.getString(R.string.replace_bad_regex, e.description)
+            }
+        }
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = refresh()
+        }
+        find.addTextChangedListener(watcher)
+        with.addTextChangedListener(watcher)
+        matchCase.setOnCheckedChangeListener { _, _ -> refresh() }
+        regex.setOnCheckedChangeListener { _, _ -> refresh() }
+        val selected = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: android.widget.AdapterView<*>?, v: android.view.View?, i: Int, id: Long) = refresh()
+            override fun onNothingSelected(p: android.widget.AdapterView<*>?) {}
+        }
+        fields.onItemSelectedListener = selected
+        case.onItemSelectedListener = selected
+        refresh()
+
+        AlertDialog.Builder(activity).setTitle(R.string.action_replace).setView(ScrollView(activity).apply { addView(col) })
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val r = rule()
+                lastRule = r
+                lastField = fields.selectedItemPosition
+                val found = try { r.check(); results(r) } catch (_: java.util.regex.PatternSyntaxException) { return@setPositiveButton }
+                if (found.isEmpty()) { activity.toast(activity.getString(R.string.nothing_to_save)); return@setPositiveButton }
+                val jobs = found.map { (l, t) -> Job(l.uri, l.name, l.file, t) }
+                val lines = found.map { (l, t) -> l.name + "\n   " + change(l, t).joinToString("\n   ") }
+                confirm(activity, activity.getString(R.string.action_replace), lines, R.string.save) {
+                    save(activity, jobs) { activity.reload() }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null).show()
     }
 }

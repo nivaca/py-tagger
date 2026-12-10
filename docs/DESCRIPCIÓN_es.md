@@ -30,6 +30,11 @@ En MP3, la versión de ID3v2 que se escribe es un ajuste (2.3 por omisión,
 que leen más reproductores, o 2.4), y una etiqueta ID3v1 se actualiza si
 el archivo la tiene, pero nunca se añade.
 
+Tras la versión 1.0, el uso con una discoteca de verdad pidió más: trabajar
+con carpetas enteras y sus subcarpetas (un artista con varios álbumes),
+buscar y reemplazar texto en los campos, filtrar y ordenar la lista, y
+pasar de un archivo al siguiente sin volver a ella.
+
 ## Diseño
 
 La decisión de fondo fue escribir las etiquetas con código propio, sin
@@ -58,16 +63,17 @@ uno temporal y se copia de vuelta.
 
 La parte de Android se reparte entre `MainActivity` (el explorador y la
 selección), `EditorActivity` (el editor de uno o varios archivos), `Raw.kt`
-(la vista avanzada), `Batch.kt` (numerar, patrones, confirmar, guardar,
-deshacer), `Work.kt` (el trabajo en segundo plano), `History.kt` (el último
+(la vista avanzada), `Batch.kt` (numerar, patrones, buscar y reemplazar,
+confirmar, guardar, deshacer), `Replace.kt` (las reglas de reemplazo y
+los cambios de mayúsculas), `Work.kt` (el trabajo en segundo plano), `History.kt` (el último
 guardado, para deshacerlo) y `Docs.kt` (los archivos del Storage Access
 Framework).
 
 ## Implementación
 
 Está escrita en Kotlin, sin AndroidX, con las vistas del propio Android; el
-APK solo lleva la biblioteca estándar de Kotlin. Tiene unas 4450 líneas en
-la app, 620 en las pruebas y 2090 en las herramientas de publicación.
+APK solo lleva la biblioteca estándar de Kotlin. Tiene unas 4980 líneas en
+la app, 710 en las pruebas y 2090 en las herramientas de publicación.
 
 ### ID3
 
@@ -101,6 +107,18 @@ abrió; después, lo lee otra vez y compara un SHA-256 del audio. Si algo
 falla, devuelve la cabeza y la cola viejas. Deshacer comprueba también que
 el audio siga siendo el mismo antes de restaurar.
 
+### Carpetas
+
+Una carpeta se selecciona como un archivo y vale por todo el audio que
+tiene debajo. Se recorre solo al elegir la acción, en segundo plano y con
+una barra que se puede cancelar; más de 1000 archivos se rechazan, porque
+sus etiquetas, portadas incluidas, se leen en memoria antes de escribir.
+Cada archivo lleva la carpeta en que está y los nombres de las de encima:
+la numeración empieza en 1 en cada carpeta, y en los patrones cada «/» es
+una carpeta (`%artist%/%album%/%track% - %title%`). La lista se filtra sin
+tildes ni mayúsculas y se ordena con los números de los nombres por su
+valor («No.2» antes de «No.10»).
+
 ### Fechas
 
 El Storage Access Framework no deja poner la fecha de un archivo, y
@@ -110,7 +128,7 @@ una fecha, lo dice y ofrece el permiso, o dejar de intentarlo.
 
 ## Validación
 
-Hay 29 pruebas en Kotlin, en la JVM, y 20 en Python, que `tools/test.sh`
+Hay 34 pruebas en Kotlin, en la JVM, y 20 en Python, que `tools/test.sh`
 corre en paralelo. Usan muestras de cada formato hechas con FFmpeg (MP3
 con ID3v2.3 y con 2.4 más ID3v1, FLAC, Ogg Vorbis, Opus, M4A con AAC antes
 y después de `moov`, y con ALAC). Cada muestra se lee, se escribe con
@@ -122,7 +140,8 @@ versiones de ID3, la etiqueta ID3v1, las claves en bruto y un archivo sin
 ninguna etiqueta. Otras pruebas arman a mano lo que las muestras no tienen
 (ID3v2.2, marcos desincronizados y comprimidos, tamaños sin «syncsafe»,
 UTF-16, géneros numerados), revisan el CRC y la numeración de las páginas
-Ogg y los FLAC con `flac -t`, y comprueban los patrones, los ajustes, el
+Ogg y los FLAC con `flac -t`, y comprueban los patrones (también los que
+leen carpetas), buscar y reemplazar, el orden natural, los ajustes, el
 historial para deshacer, la lista de cambios, el español de cada texto y
 las licencias. El análisis de Android (lint) no da errores.
 
@@ -136,7 +155,9 @@ la interfaz en español y las fechas conservadas con el permiso. Esas
 pruebas hallaron cuatro fallos que se corrigieron: el teclado corregía las
 claves en bruto, el gesto de volver cerraba el editor sin preguntar, la
 lista de nombres de muchos archivos era muy larga y el teclado quedaba
-abierto sobre la confirmación.
+abierto sobre la confirmación. Las carpetas, la búsqueda, el orden y las
+flechas del editor se probaron luego sin guardar nada, hasta cada
+confirmación, con los archivos de prueba comparados byte a byte después.
 
 ## Plataforma
 

@@ -3,20 +3,26 @@
  * La ventana principal: la carpeta elegida, con sus subcarpetas y sus
  * archivos de audio. Un toque en una carpeta entra en ella (Atrás, o un
  * toque en la ruta, sube); un toque en un archivo lo abre en el editor.
- * Mantener pulsado un archivo empieza la selección, para editar varios
- * juntos, numerarlos o pasar del nombre a las etiquetas y al revés.
+ * Mantener pulsado un archivo o una carpeta empieza la selección, para
+ * editar varios juntos, numerarlos, pasar del nombre a las etiquetas y al
+ * revés, o buscar y reemplazar. Una carpeta elegida vale por todo el audio
+ * que tiene dentro, a cualquier profundidad.
  *
  * Bajo cada nombre va lo que dicen sus etiquetas (artista y título), que
- * se leen poco a poco, sin detener la ventana.
+ * se leen poco a poco, sin detener la ventana. La lista se puede filtrar
+ * (por el nombre o por esas etiquetas) y ordenar.
  */
 package io.github.nivaca.pytagger
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.ActionMode
 import android.view.Menu
@@ -29,6 +35,7 @@ import android.window.OnBackInvokedDispatcher
 import android.widget.AbsListView
 import android.widget.BaseAdapter
 import android.widget.ListView
+import android.widget.SearchView
 import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONArray
@@ -44,13 +51,25 @@ class MainActivity : Activity() {
         private const val MENU_LICENCES = 4
         private const val MENU_ABOUT = 5
         private const val MENU_HELP = 6
+        private const val MENU_SEARCH = 7
+        private const val MENU_SORT = 8
         // las acciones de la selección
         private const val ACT_EDIT = 11
         private const val ACT_NUMBER = 12
         private const val ACT_FROM_NAME = 13
         private const val ACT_TO_NAME = 14
         private const val ACT_ALL = 15
+        private const val ACT_REPLACE = 16
+        // los órdenes de la lista, como en R.array.sorts
+        private const val SORT_NAME = 0
+        private const val SORT_TITLE = 1
+        private const val SORT_ARTIST = 2
+        private const val SORT_TRACK = 3
+        private const val SORT_DATE = 4
     }
+
+    /** What the tags of a file say: the line under its name, and what the list is sorted by. */
+    class Summary(val text: String, val title: String = "", val artist: String = "", val track: Int = Int.MAX_VALUE)
 
     private lateinit var prefs: SharedPreferences
     private lateinit var list: ListView
@@ -61,9 +80,15 @@ class MainActivity : Activity() {
     // the chosen tree, and the folders from its root down to the one shown
     private var tree: Uri? = null
     private val stack = mutableListOf<String>()
+    // everything in the folder, and what the list shows of it (filtered and sorted)
+    private var all = listOf<Entry>()
     private var entries = listOf<Entry>()
+    private var query = ""
+    private var sort = SORT_NAME
+    private var searchItem: MenuItem? = null
     // lo que dicen las etiquetas de cada archivo, por URI y fecha, según se van leyendo
-    private val summaries = HashMap<String, String>()
+    private val summaries = HashMap<String, Summary>()
+    private val handler = Handler(Looper.getMainLooper())
     private val reader = Executors.newSingleThreadExecutor()
     // each listing has its number, so that the summaries of an old one are dropped
     private var generation = 0
@@ -72,6 +97,7 @@ class MainActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        sort = prefs.getInt("sort", SORT_NAME).coerceIn(SORT_NAME, SORT_DATE)
         setContentView(R.layout.main)
         setActionBar(findViewById(R.id.toolbar))
         // De borde a borde (obligatorio desde Android 15): nada queda bajo las barras del sistema
@@ -136,6 +162,7 @@ class MainActivity : Activity() {
             tree = uri
             stack.clear()
             stack += DocumentsContract.getTreeDocumentId(uri)
+            clearSearch()
             prefs.edit().putString("tree", uri.toString()).apply()
             reload()
         } else if (requestCode == EDIT) {
@@ -147,6 +174,7 @@ class MainActivity : Activity() {
     private fun up() {
         if (stack.size > 1) {
             stack.removeAt(stack.size - 1)
+            clearSearch()
             reload()
         }
     }
@@ -180,6 +208,7 @@ class MainActivity : Activity() {
         invalidateOptionsMenu()
         updateBack()
         if (t == null) {
+            all = emptyList()
             entries = emptyList()
             adapter.notifyDataSetChanged()
             pathText.visibility = View.GONE
@@ -193,21 +222,77 @@ class MainActivity : Activity() {
         actionBar?.title = Docs.folderName(stack.last())
         val id = stack.last()
         val gen = ++generation
-        Work.run({ Docs.list(this, t, id) }) { r ->
+        // the names of the folders down to this one, for the patterns that read them
+        val dirs = stack.map { Docs.folderName(it) }.filter { it != "/" }
+        Work.run({ Docs.list(this, t, id, dirs) }) { r ->
             if (gen != generation) return@run
             r.onFailure {
+                all = emptyList()
                 entries = emptyList()
                 adapter.notifyDataSetChanged()
                 showEmpty(getString(R.string.folder_unreadable), true)
             }
             r.onSuccess { found ->
-                entries = found
+                all = found
                 list.clearChoices()
-                adapter.notifyDataSetChanged()
-                if (found.isEmpty()) showEmpty(getString(R.string.folder_empty), false) else hideEmpty()
+                show()
                 readSummaries(gen, found)
             }
         }
+    }
+
+    /** The list again, from everything in the folder: filtered by the search, then sorted. */
+    private fun show() {
+        handler.removeCallbacks(reshow)
+        entries = arrange(all)
+        adapter.notifyDataSetChanged()
+        when {
+            all.isEmpty() -> showEmpty(getString(R.string.folder_empty), false)
+            entries.isEmpty() -> showEmpty(getString(R.string.no_match, query), false)
+            else -> hideEmpty()
+        }
+    }
+
+    // Mientras llegan las etiquetas, la lista se rehace de vez en cuando, no con cada archivo
+    private val reshow = Runnable { if (mode == null) show() }
+
+    // Sin tildes ni mayúsculas, para buscar «cancion» y hallar «Canción»
+    private fun plain(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "").lowercase()
+
+    private fun arrange(found: List<Entry>): List<Entry> {
+        val q = plain(query.trim())
+        val shown = if (q.isEmpty()) found else found.filter { e ->
+            plain(e.name).contains(q) || (!e.folder && plain(summaries[key(e)]?.text ?: "").contains(q))
+        }
+        val natural = Natural()
+        val byName = Comparator<Entry> { a, b -> natural.compare(a.name, b.name) }
+        // los que aún no tienen etiquetas leídas, o les falta el campo, van al final
+        fun text(e: Entry, get: (Summary) -> String) = summaries[key(e)]?.let(get)?.takeIf { it.isNotEmpty() }
+        fun byText(get: (Summary) -> String) = Comparator<Entry> { a, b ->
+            val x = text(a, get)
+            val y = text(b, get)
+            when {
+                x == null && y == null -> 0
+                x == null -> 1
+                y == null -> -1
+                else -> natural.compare(x, y)
+            }
+        }
+        val files: Comparator<Entry> = when (sort) {
+            SORT_TITLE -> byText { it.title }
+            SORT_ARTIST -> byText { it.artist }
+            SORT_TRACK -> compareBy { summaries[key(it)]?.track ?: Int.MAX_VALUE }
+            SORT_DATE -> compareByDescending { it.modified }
+            else -> byName
+        }
+        // Las carpetas, siempre arriba y por nombre
+        return shown.filter { it.folder }.sortedWith(byName) + shown.filter { !it.folder }.sortedWith(files.then(byName))
+    }
+
+    private fun clearSearch() {
+        query = ""
+        searchItem?.collapseActionView()
     }
 
     private fun showEmpty(text: String, button: Boolean) {
@@ -230,20 +315,27 @@ class MainActivity : Activity() {
             if (e.folder || summaries.containsKey(key(e))) continue
             reader.execute {
                 if (gen != generation) return@execute
-                val text = try {
+                val summary = try {
                     val f = Work.read(this, e.uri)
                     val artist = Diffs.text(Fields.get(f.format, f.tag, Field.ARTIST))
                     val title = Diffs.text(Fields.get(f.format, f.tag, Field.TITLE))
+                    val track = Fields.get(f.format, f.tag, Field.TRACK).firstOrNull()?.toIntOrNull() ?: Int.MAX_VALUE
                     val parts = listOf(f.format.label) + listOf(artist, title).filter { it.isNotEmpty() }.let {
                         if (it.isEmpty()) listOf(getString(R.string.no_tags)) else listOf(it.joinToString(" — "))
                     }
-                    parts.joinToString(" · ")
+                    Summary(parts.joinToString(" · "), title, artist, track)
                 } catch (ex: Exception) {
-                    "⚠ " + Work.describe(this, ex)
+                    Summary("⚠ " + Work.describe(this, ex))
                 }
                 Work.post {
-                    summaries[key(e)] = text
-                    if (gen == generation) adapter.notifyDataSetChanged()
+                    summaries[key(e)] = summary
+                    if (gen != generation) return@post
+                    adapter.notifyDataSetChanged()
+                    // Ordenar o filtrar por etiquetas: la lista se rehace cuando llegan
+                    if (sort != SORT_NAME && sort != SORT_DATE || query.isNotEmpty()) {
+                        handler.removeCallbacks(reshow)
+                        handler.postDelayed(reshow, 400)
+                    }
                 }
             }
         }
@@ -252,13 +344,22 @@ class MainActivity : Activity() {
     private fun open(e: Entry) {
         if (e.folder) {
             stack += e.id
+            clearSearch()
             reload()
-        } else edit(listOf(e))
+        } else {
+            // the editor gets the other files of the list too, to go to the next or the previous one
+            val shown = entries.filter { !it.folder }
+            edit(listOf(e), shown, shown.indexOf(e))
+        }
     }
 
-    private fun edit(files: List<Entry>) {
+    private fun edit(files: List<Entry>, siblings: List<Entry> = emptyList(), at: Int = -1) {
         val intent = Intent(this, EditorActivity::class.java)
         intent.putParcelableArrayListExtra(EditorActivity.EXTRA_URIS, ArrayList(files.map { it.uri }))
+        if (siblings.size > 1 && at >= 0) {
+            intent.putParcelableArrayListExtra(EditorActivity.EXTRA_SIBLINGS, ArrayList(siblings.map { it.uri }))
+            intent.putExtra(EditorActivity.EXTRA_INDEX, at)
+        }
         startActivityForResult(intent, EDIT)
     }
 
@@ -276,16 +377,16 @@ class MainActivity : Activity() {
             v.findViewById<TextView>(R.id.mark).text = if (e.folder) "📁" else "♪"
             v.findViewById<TextView>(android.R.id.text1).text = e.name
             val second = v.findViewById<TextView>(android.R.id.text2)
-            second.text = if (e.folder) "" else summaries[key(e)] ?: "…"
+            second.text = if (e.folder) "" else summaries[key(e)]?.text ?: "…"
             second.visibility = if (e.folder) View.GONE else View.VISIBLE
             return v
         }
     }
 
-    /** The files chosen in the list, in its order. */
+    /** The files and folders chosen in the list, in its order. */
     private fun chosen(): List<Entry> {
         val checked = list.checkedItemPositions
-        return entries.indices.filter { checked.get(it) && !entries[it].folder }.map { entries[it] }
+        return entries.indices.filter { checked.get(it) }.map { entries[it] }
     }
 
     private val selection = object : AbsListView.MultiChoiceModeListener {
@@ -295,64 +396,103 @@ class MainActivity : Activity() {
             menu.add(0, ACT_NUMBER, 1, R.string.action_number)
             menu.add(0, ACT_FROM_NAME, 2, R.string.action_from_name)
             menu.add(0, ACT_TO_NAME, 3, R.string.action_to_name)
-            menu.add(0, ACT_ALL, 4, R.string.action_all)
+            menu.add(0, ACT_REPLACE, 4, R.string.action_replace)
+            menu.add(0, ACT_ALL, 5, R.string.action_all)
             return true
         }
 
         override fun onPrepareActionMode(m: ActionMode, menu: Menu) = false
 
         override fun onItemCheckedStateChanged(m: ActionMode, position: Int, id: Long, checked: Boolean) {
-            // Las carpetas no se seleccionan
-            if (checked && entries[position].folder) {
-                list.setItemChecked(position, false)
-                return
-            }
+            // folders count as one each; what they hold is looked for when an action is chosen
             val n = chosen().size
             m.title = resources.getQuantityString(R.plurals.selected, n, n)
             if (n == 0) m.finish()
         }
 
         override fun onActionItemClicked(m: ActionMode, item: MenuItem): Boolean {
-            val files = chosen()
-            when (item.itemId) {
-                ACT_ALL -> {
-                    for (i in entries.indices) if (!entries[i].folder) list.setItemChecked(i, true)
-                    return true
-                }
-                ACT_EDIT -> edit(files)
-                ACT_NUMBER -> Batch.number(this@MainActivity, files)
-                ACT_FROM_NAME -> Batch.fromName(this@MainActivity, files)
-                ACT_TO_NAME -> Batch.toName(this@MainActivity, files)
+            if (item.itemId == ACT_ALL) {
+                for (i in entries.indices) list.setItemChecked(i, true)
+                return true
+            }
+            val action: (List<Entry>) -> Unit = when (item.itemId) {
+                ACT_EDIT -> { files -> edit(files) }
+                ACT_NUMBER -> { files -> Batch.number(this@MainActivity, files) }
+                ACT_FROM_NAME -> { files -> Batch.fromName(this@MainActivity, files) }
+                ACT_TO_NAME -> { files -> Batch.toName(this@MainActivity, files) }
+                ACT_REPLACE -> { files -> Batch.replace(this@MainActivity, files) }
                 else -> return false
             }
+            // Las carpetas se cambian por los archivos que tienen dentro
+            Batch.gather(this@MainActivity, tree, chosen(), action)
             m.finish()
             return true
         }
 
         override fun onDestroyActionMode(m: ActionMode) {
             mode = null
+            // what arrived during the selection may change the order now
+            if (sort != SORT_NAME || query.isNotEmpty()) handler.post(reshow)
         }
     }
 
     // --- el menú
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, MENU_FOLDER, 0, R.string.choose_folder)
-        menu.add(0, MENU_UNDO, 1, R.string.undo)
-        menu.add(0, MENU_SETTINGS, 2, R.string.settings)
-        menu.add(0, MENU_HELP, 3, R.string.help)
-        menu.add(0, MENU_LICENCES, 4, R.string.licences)
-        menu.add(0, MENU_ABOUT, 5, R.string.about)
+        // Buscar: una caja en la barra, que filtra mientras se escribe
+        val search = SearchView(this).apply {
+            queryHint = getString(R.string.search_hint)
+            setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(text: String?): Boolean { clearFocus(); return true }
+                override fun onQueryTextChange(text: String?): Boolean {
+                    // («query» a secas sería el de la caja)
+                    if ((text ?: "") == this@MainActivity.query) return true
+                    this@MainActivity.query = text ?: ""
+                    mode?.finish()
+                    list.clearChoices()
+                    show()
+                    return true
+                }
+            })
+        }
+        searchItem = menu.add(0, MENU_SEARCH, 0, R.string.search).setIcon(R.drawable.ic_search).setActionView(search)
+            .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_IF_ROOM or MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW)
+        searchItem?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem) = true
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                // al cerrar la caja, la lista entera otra vez
+                if (query.isNotEmpty()) { query = ""; show() }
+                return true
+            }
+        })
+        menu.add(0, MENU_SORT, 1, R.string.sort).setIcon(R.drawable.ic_sort).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        menu.add(0, MENU_FOLDER, 2, R.string.choose_folder)
+        menu.add(0, MENU_UNDO, 3, R.string.undo)
+        menu.add(0, MENU_SETTINGS, 4, R.string.settings)
+        menu.add(0, MENU_HELP, 5, R.string.help)
+        menu.add(0, MENU_LICENCES, 6, R.string.licences)
+        menu.add(0, MENU_ABOUT, 7, R.string.about)
         return true
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         menu.findItem(MENU_UNDO)?.isEnabled = !Work.history(this).isEmpty()
+        // sin carpeta no hay nada que buscar ni ordenar
+        menu.findItem(MENU_SEARCH)?.isVisible = tree != null
+        menu.findItem(MENU_SORT)?.isVisible = tree != null
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            MENU_SORT -> AlertDialog.Builder(this).setTitle(R.string.sort_by)
+                .setSingleChoiceItems(R.array.sorts, sort) { d, which ->
+                    sort = which
+                    prefs.edit().putInt("sort", sort).apply()
+                    d.dismiss()
+                    show()
+                }
+                .setNegativeButton(android.R.string.cancel, null).show()
             MENU_FOLDER -> pickFolder()
             MENU_UNDO -> Batch.undo(this) { reload() }
             MENU_SETTINGS -> Dialogs.settings(this)

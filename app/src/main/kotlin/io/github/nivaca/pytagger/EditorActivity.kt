@@ -9,7 +9,9 @@
  * conservan», y solo se escribe si se cambia.
  *
  * Se abre desde la lista o desde otra app («Abrir con», «Compartir»). Las
- * etiquetas en bruto («Avanzado») solo con un archivo.
+ * etiquetas en bruto («Avanzado») solo con un archivo. Abierto con un
+ * toque en la lista, las flechas de la barra pasan al archivo anterior o
+ * al siguiente de ella, sin volver.
  */
 package io.github.nivaca.pytagger
 
@@ -39,12 +41,17 @@ import android.window.OnBackInvokedDispatcher
 class EditorActivity : Activity() {
     companion object {
         const val EXTRA_URIS = "io.github.nivaca.pytagger.URIS"
+        // the files of the list, and where the one opened is among them
+        const val EXTRA_SIBLINGS = "io.github.nivaca.pytagger.SIBLINGS"
+        const val EXTRA_INDEX = "io.github.nivaca.pytagger.INDEX"
         private const val PICK_IMAGE = 1
         private const val SAVE_IMAGE = 2
         private const val MENU_SAVE = 1
         private const val MENU_ADVANCED = 2
         private const val MENU_UNDO = 3
         private const val MENU_DISCARD = 4
+        private const val MENU_PREVIOUS = 5
+        private const val MENU_NEXT = 6
         // las imágenes más grandes no se aceptan (FLAC no admite bloques de más de 16 MB)
         private const val MAX_IMAGE = 16 * 1024 * 1024 - 1024
     }
@@ -64,16 +71,15 @@ class EditorActivity : Activity() {
     // la imagen que espera a que se elija dónde guardarla
     private var pendingImage: Picture? = null
     private var busy = false
+    // Los archivos de la lista, para pasar de uno a otro; vacía si no se abrió desde ella
+    private var siblings = listOf<Uri>()
+    private var index = -1
 
     val single: Boolean get() = files.size == 1
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         setContentView(R.layout.editor)
-        // Desde Android 13 el gesto de volver no llama a onBackPressed
-        if (android.os.Build.VERSION.SDK_INT >= 33)
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { leave() }
         setActionBar(findViewById(R.id.toolbar))
         actionBar?.setDisplayHomeAsUpEnabled(true)
         insets(findViewById(R.id.root))
@@ -88,6 +94,11 @@ class EditorActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { leave() }
         }
+        @Suppress("DEPRECATION")
+        siblings = (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableArrayListExtra(EXTRA_SIBLINGS, Uri::class.java)
+            else intent.getParcelableArrayListExtra(EXTRA_SIBLINGS)) ?: emptyList()
+        index = intent.getIntExtra(EXTRA_INDEX, -1)
+        if (index !in siblings.indices) { siblings = emptyList(); index = -1 }
         load(uris(intent))
     }
 
@@ -146,6 +157,8 @@ class EditorActivity : Activity() {
     /** The fields again, from the tags as they are now. */
     private fun build() {
         actionBar?.title = if (single) files[0].name else resources.getQuantityString(R.plurals.files, files.size, files.size)
+        // «3 de 12»: dónde está en la lista
+        actionBar?.subtitle = if (siblings.isNotEmpty()) getString(R.string.position, index + 1, siblings.size) else null
         findViewById<TextView>(R.id.file_name).apply {
             text = if (single) files[0].name else files.joinToString(", ") { it.name }
             // con varios archivos, dos líneas bastan: el título ya dice cuántos son
@@ -391,19 +404,25 @@ class EditorActivity : Activity() {
     /** The jobs of the files whose tags changed. */
     private fun jobs(): List<Job> = files.filter { it.tag != it.file.tag }.map { Job(it.uri, it.name, it.file, it.tag) }
 
-    private fun save() {
-        if (busy) return
-        // el teclado se cierra: lo que sigue es un diálogo
+    /** Closes the keyboard, if it is open. */
+    private fun hideKeyboard() {
         currentFocus?.let { v ->
             getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.hideSoftInputFromWindow(v.windowToken, 0)
             v.clearFocus()
         }
+    }
+
+    /** Saves, after asking; then AFTER (by default, the files are read again). */
+    private fun save(after: () -> Unit = { reread() }) {
+        if (busy) return
+        // el teclado se cierra: lo que sigue es un diálogo
+        hideKeyboard()
         commit()
         val jobs = jobs()
         if (jobs.isEmpty()) { toast(getString(R.string.nothing_to_save)); return }
         Batch.confirm(this, getString(R.string.confirm_title), summary(), R.string.save) {
             busy = true
-            Batch.save(this, jobs) { reread() }
+            Batch.save(this, jobs) { busy = false; after() }
         }
     }
 
@@ -440,9 +459,35 @@ class EditorActivity : Activity() {
         load(uris)
     }
 
+    /** Goes to the file AT of the list; if something changed, asks first whether to save it. */
+    private fun go(at: Int) {
+        if (busy || at !in siblings.indices || files.isEmpty()) return
+        // (el teclado era del archivo que se deja)
+        hideKeyboard()
+        fun move() {
+            index = at
+            files = emptyList()
+            // las flechas se apagan mientras se lee el otro archivo
+            invalidateOptionsMenu()
+            load(listOf(siblings[at]))
+        }
+        if (!changed()) { move(); return }
+        AlertDialog.Builder(this).setTitle(R.string.unsaved_title).setMessage(R.string.unsaved_move)
+            .setPositiveButton(R.string.save) { _, _ -> save { move() } }
+            .setNegativeButton(R.string.discard) { _, _ -> move() }
+            .setNeutralButton(android.R.string.cancel, null).show()
+    }
+
     // --- el menú
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        // las flechas, solo si se vino de la lista
+        if (siblings.isNotEmpty()) {
+            menu.add(0, MENU_PREVIOUS, 0, R.string.previous).setIcon(R.drawable.ic_previous)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            menu.add(0, MENU_NEXT, 0, R.string.next).setIcon(R.drawable.ic_next)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        }
         menu.add(0, MENU_SAVE, 0, R.string.save).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_WITH_TEXT)
         menu.add(0, MENU_ADVANCED, 1, R.string.advanced)
         menu.add(0, MENU_DISCARD, 2, R.string.discard_changes)
@@ -454,6 +499,10 @@ class EditorActivity : Activity() {
         menu.findItem(MENU_ADVANCED)?.isVisible = single
         menu.findItem(MENU_SAVE)?.isEnabled = files.isNotEmpty()
         menu.findItem(MENU_UNDO)?.isEnabled = !Work.history(this).isEmpty()
+        // Al principio o al final de la lista, la flecha se apaga (y se ve más tenue)
+        for ((id, ok) in listOf(MENU_PREVIOUS to (index > 0), MENU_NEXT to (index in 0 until siblings.size - 1))) {
+            menu.findItem(id)?.let { it.isEnabled = ok && files.isNotEmpty(); it.icon?.mutate()?.alpha = if (it.isEnabled) 255 else 90 }
+        }
         return true
     }
 
@@ -461,6 +510,8 @@ class EditorActivity : Activity() {
         when (item.itemId) {
             android.R.id.home -> leave()
             MENU_SAVE -> save()
+            MENU_PREVIOUS -> go(index - 1)
+            MENU_NEXT -> go(index + 1)
             MENU_ADVANCED -> if (single) {
                 commit()
                 Raw.show(this, files[0].file.format, files[0].tag) { t ->

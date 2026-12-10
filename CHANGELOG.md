@@ -3,6 +3,24 @@
 All notable changes to py-tagger, an editor of the tags of music files for
 Android. The source is on [GitHub](https://github.com/nivaca/py-tagger).
 
+## Unreleased
+
+- Folders can be selected like files: a selected folder stands for every
+  audio file under it, in its subfolders too (up to 1,000 files at once).
+- Numbering starts again at 1 in each folder, with the total of that
+  folder.
+- In File name → tags, each "/" of the pattern stands for a folder above
+  the file, as in `%artist%/%album%/%track% - %title%`.
+- Find and replace in one field or in every text field, with plain text or
+  a regular expression, and a change of case after it (Title Case,
+  sentence case, lower, upper); a preview shows what changes.
+- The list can be filtered by name, artist or title, and sorted by name,
+  title, artist, track number or date. Numbers in names sort by their
+  value ("No.2" before "No.10").
+- A file opened from the list shows its place in it ("3 of 12"), and two
+  arrows go to the previous or the next file, asking first about unsaved
+  changes.
+
 ## 1.0 — 2026-12-10
 
 The first version.

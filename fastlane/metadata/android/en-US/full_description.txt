@@ -1,11 +1,12 @@
 <p>py-tagger edits the tags of music files: MP3, M4A (AAC and ALAC), FLAC, Ogg Vorbis and Opus. It reads and writes them with its own code and never rewrites the sound: after each save it reads the file again and checks that the audio is the same, bit for bit, or puts the file back as it was.</p>
 
 <ul>
-<li>A browser of a folder chosen once, and "Open with" or "Share" from other apps.</li>
+<li>A browser of a folder chosen once, to filter and sort, and "Open with" or "Share" from other apps.</li>
 <li>Title, artist, album, album artist, date, track and disc with their totals, genre and comment; ten more fields on request; several values in a field.</li>
 <li>Covers: add one from a JPEG or PNG, embedded as it is; save it as an image; remove it.</li>
 <li>An advanced view of every raw tag of a file, under the key of its format, to edit, delete or add any; unknown tags are kept.</li>
-<li>Several files at once: edit their common fields, number their tracks, fill their tags from their file names, or rename them from their tags, with a pattern and a preview.</li>
+<li>Several files at once, or whole folders with their subfolders: edit their common fields, number their tracks (from 1 in each folder), fill their tags from their file names and folders, rename them from their tags, or find and replace text in their fields, with a preview.</li>
+<li>From one file to the next of the list without leaving the editor.</li>
 <li>A list of the changes to confirm before saving, and undo of the last save or renaming.</li>
 <li>ID3v2.3 or 2.4 for MP3, as set; ID3v1 updated where a file has it, never added.</li>
 <li>In English and Spanish; light and dark.</li>

@@ -11,15 +11,69 @@
 
     <!-- La selección -->
     <plurals name="selected">
-        <item quantity="one">%1$d archivo</item>
-        <item quantity="many">%1$d archivos</item>
-        <item quantity="other">%1$d archivos</item>
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="many">%1$d seleccionados</item>
+        <item quantity="other">%1$d seleccionados</item>
     </plurals>
     <string name="action_edit">Editar</string>
     <string name="action_number">Numerar las pistas</string>
     <string name="action_from_name">Nombre → etiquetas</string>
     <string name="action_to_name">Etiquetas → nombre</string>
     <string name="action_all">Seleccionar todo</string>
+
+    <string name="action_replace">Buscar y reemplazar</string>
+    <string name="gathering">Buscando archivos de audio…</string>
+    <plurals name="found">
+        <item quantity="one">%1$d archivo encontrado</item>
+        <item quantity="many">%1$d archivos encontrados</item>
+        <item quantity="other">%1$d archivos encontrados</item>
+    </plurals>
+    <string name="no_audio_in_folders">En lo que eligió no hay archivos de audio.</string>
+    <string name="too_many_title">Demasiados archivos</string>
+    <string name="too_many_files">Archivos de audio en lo que eligió: %1$d. py-tagger trabaja con %2$d como mucho a la vez: elija menos carpetas, o entre en una de ellas.</string>
+
+    <!-- Buscar y ordenar la lista -->
+    <string name="search">Buscar</string>
+    <string name="search_hint">Nombre, artista o título</string>
+    <string name="no_match">Aquí nada coincide con «%1$s».</string>
+    <string name="sort">Ordenar</string>
+    <string name="sort_by">Ordenar los archivos por</string>
+    <string-array name="sorts">
+        <item>Nombre</item>
+        <item>Título</item>
+        <item>Artista</item>
+        <item>Número de pista</item>
+        <item>Fecha, los más nuevos primero</item>
+    </string-array>
+
+    <!-- Buscar y reemplazar -->
+    <string name="replace_in">En</string>
+    <string name="replace_all_fields">Todos los campos de texto</string>
+    <string name="replace_find">Buscar</string>
+    <string name="replace_with">Reemplazar por</string>
+    <string name="replace_match_case">Distinguir mayúsculas</string>
+    <string name="replace_regex">Expresión regular ($1, $2… en el reemplazo)</string>
+    <string name="replace_case">Después, las mayúsculas</string>
+    <string-array name="case_changes">
+        <item>Dejarlas como están</item>
+        <item>Como En Un Título</item>
+        <item>Como en una oración</item>
+        <item>todo en minúsculas</item>
+        <item>TODO EN MAYÚSCULAS</item>
+    </string-array>
+    <string name="replace_nothing">Ningún archivo cambia.</string>
+    <plurals name="replace_count">
+        <item quantity="one">Cambia %1$d archivo:</item>
+        <item quantity="many">Cambian %1$d archivos. Los primeros:</item>
+        <item quantity="other">Cambian %1$d archivos. Los primeros:</item>
+    </plurals>
+    <string name="replace_bad_regex">La expresión no es válida: %1$s</string>
+
+    <!-- Del archivo anterior al siguiente, en el editor -->
+    <string name="previous">Archivo anterior</string>
+    <string name="next">Archivo siguiente</string>
+    <string name="position">%1$d de %2$d</string>
+    <string name="unsaved_move">¿Guardar los cambios antes de pasar al otro archivo?</string>
 
     <!-- El menú -->
     <string name="undo">Deshacer el último guardado</string>
@@ -139,7 +193,13 @@
         <item quantity="other">Los %1$d archivos reciben los números de pista del 1 al %1$d, en el orden de la lista.</item>
     </plurals>
     <string name="number_total">Poner también el total (%1$d)</string>
-    <string name="pattern_help">El texto fuera de los marcadores debe estar en el nombre tal cual. Marcadores:</string>
+    <plurals name="number_help_folders">
+        <item quantity="one">Los %1$d archivos se numeran desde 1, en el orden de la lista.</item>
+        <item quantity="many">Los %1$d archivos se numeran desde 1 en cada una de las %2$d carpetas, en el orden de la lista.</item>
+        <item quantity="other">Los %1$d archivos se numeran desde 1 en cada una de las %2$d carpetas, en el orden de la lista.</item>
+    </plurals>
+    <string name="number_total_folders">Poner también el total (los archivos de cada carpeta)</string>
+    <string name="pattern_help">El texto fuera de los marcadores debe estar en el nombre tal cual. Cada «/» es una carpeta de las que hay encima del archivo: así el artista o el álbum se pueden leer en las carpetas. Marcadores:</string>
     <string name="pattern_help_name">Los marcadores se cambian por las etiquetas de cada archivo; el resto queda tal cual. Marcadores:</string>
     <string name="pattern_no_match">El nombre no se ajusta al patrón.</string>
     <string name="pattern_unknown">Marcadores desconocidos: %1$s</string>
@@ -219,5 +279,5 @@
     <string name="language_system">El del sistema</string>
 
     <!-- Ayuda -->
-    <string name="help_text" formatted="false">Elija una carpeta con el menú. Toque una carpeta para entrar en ella, y la ruta de arriba (o Atrás) para subir. Toque un archivo para editar sus etiquetas.\n\nMantenga pulsado un archivo para seleccionarlo, y toque otros: con varios archivos puede editarlos juntos, numerar sus pistas en el orden de la lista, llenar sus etiquetas con su nombre o cambiarles el nombre según sus etiquetas. Un patrón como «%track% - %artist% - %title%» dice dónde va cada campo en el nombre.\n\nEn el editor, un campo puede tener varios valores, uno por renglón. «Más campos» muestra los demás, y «Avanzado» (con un archivo) todas las etiquetas que tiene, con la clave de su formato.\n\nNada se escribe hasta que guarde. Entonces py-tagger lee otra vez el archivo y comprueba que el sonido sea exactamente el mismo. «Deshacer el último guardado» deja los archivos del último guardado, o del último cambio de nombres, como estaban.\n\nLos archivos abiertos desde otra app («Abrir con», «Compartir») solo se pueden guardar si esa app permite escribirlos.</string>
+    <string name="help_text" formatted="false">Elija una carpeta con el menú. Toque una carpeta para entrar en ella, y la ruta de arriba (o Atrás) para subir. Toque un archivo para editar sus etiquetas.\n\nMantenga pulsado un archivo o una carpeta para seleccionarlo, y toque otros: con varios archivos puede editarlos juntos, numerar sus pistas en el orden de la lista, llenar sus etiquetas con su nombre, cambiarles el nombre según sus etiquetas, o buscar y reemplazar texto en sus campos. Una carpeta elegida vale por todos los archivos de audio que tiene dentro, también en sus subcarpetas; las pistas se numeran desde 1 en cada carpeta. Un patrón como «%track% - %artist% - %title%» dice dónde va cada campo en el nombre, y «%artist%/%album%/%track% - %title%» lee además las dos carpetas que hay encima del archivo.\n\nLa lupa filtra la lista por nombre, artista o título, y el botón de al lado la ordena. Si un archivo se abre desde la lista, las flechas de arriba del editor pasan al archivo anterior o al siguiente.\n\nEn el editor, un campo puede tener varios valores, uno por renglón. «Más campos» muestra los demás, y «Avanzado» (con un archivo) todas las etiquetas que tiene, con la clave de su formato.\n\nNada se escribe hasta que guarde. Entonces py-tagger lee otra vez el archivo y comprueba que el sonido sea exactamente el mismo. «Deshacer el último guardado» deja los archivos del último guardado, o del último cambio de nombres, como estaban.\n\nLos archivos abiertos desde otra app («Abrir con», «Compartir») solo se pueden guardar si esa app permite escribirlos.</string>
 </resources>

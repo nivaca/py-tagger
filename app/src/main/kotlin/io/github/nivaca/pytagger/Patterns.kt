@@ -4,6 +4,10 @@
  * en el nombre de un archivo (Nombre → etiquetas) o arma el nombre con las
  * etiquetas (Etiquetas → nombre). Fuera de los marcadores, el texto debe
  * coincidir tal cual. %ignore% salta una parte del nombre.
+ *
+ * En Nombre → etiquetas, cada «/» del patrón es una carpeta: con
+ * «%artist%/%album%/%track% - %title%» se leen también las dos carpetas
+ * que hay encima del archivo.
  */
 package io.github.nivaca.pytagger
 
@@ -26,9 +30,25 @@ object Patterns {
     fun unknown(pattern: String): List<String> =
         MARK.findAll(pattern).map { it.groupValues[1] }.filter { it !in PLACEHOLDERS }.toList()
 
-    /** The fields PATTERN reads from NAME (its extension left out), or null if NAME does not match. */
-    fun parse(pattern: String, name: String): Map<Field, String>? {
-        val base = name.substringBeforeLast('.')
+    /** How many folders PATTERN reads: the "/" outside its placeholders. */
+    fun levels(pattern: String): Int = MARK.replace(pattern, "").count { it == '/' }
+
+    /** NAME as PATTERN sees it: with as many of DIRS (the folders above it) as the pattern reads, joined by "/". */
+    fun subject(pattern: String, name: String, dirs: List<String>): String {
+        val n = levels(pattern)
+        return if (n == 0) name else (dirs.takeLast(n) + name).joinToString("/")
+    }
+
+    /** The fields PATTERN reads from NAME (its extension left out), or null if NAME does not match. Each "/" of
+     * PATTERN stands for one of DIRS, the folders above the file (the nearest last). */
+    fun parse(pattern: String, name: String, dirs: List<String> = emptyList()): Map<Field, String>? {
+        var base = name.substringBeforeLast('.')
+        // Las carpetas de encima, tantas como «/» tenga el patrón
+        val up = levels(pattern)
+        if (up > 0) {
+            if (dirs.size < up) return null
+            base = (dirs.takeLast(up) + base).joinToString("/")
+        }
         val names = mutableListOf<String>()
         val regex = StringBuilder("^")
         var last = 0
@@ -37,8 +57,8 @@ object Patterns {
             val n = m.groupValues[1]
             if (n !in PLACEHOLDERS) return null
             names += n
-            // los números, solo cifras; lo demás, lo menos posible
-            regex.append(if (n in NUMBERS) "\\s*(\\d+)\\s*" else "(.+?)")
+            // numbers take digits only; the rest as little as it can, inside one folder
+            regex.append(if (n in NUMBERS) "\\s*(\\d+)\\s*" else "([^/]+?)")
             last = m.range.last + 1
         }
         regex.append(Regex.escape(pattern.substring(last))).append("$")

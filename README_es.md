@@ -66,8 +66,10 @@ Qué hace
 --------
 
 - Un explorador de la carpeta elegida una vez (y de sus subcarpetas), con
-  el formato y el título y el artista de cada archivo. Los archivos también
-  se pueden abrir desde otra app, con «Abrir con» o «Compartir».
+  el formato y el título y el artista de cada archivo. La lista se puede
+  filtrar por nombre, artista o título, y ordenar por nombre, título,
+  artista, número de pista o fecha. Los archivos también se pueden abrir
+  desde otra app, con «Abrir con» o «Compartir».
 - Los campos de siempre: título, artista, álbum, artista del álbum, fecha,
   pista y disco (cada uno con su total), género (con los géneros de ID3
   para elegir) y comentario. «Más campos» añade compositor, letrista,
@@ -81,12 +83,21 @@ Qué hace
   etiquetas que no conoce se conservan tal como están.
 - Varios archivos a la vez: una pulsación larga los selecciona, y Editar
   muestra los campos que comparten; un campo que difiere se conserva como
-  lo tiene cada archivo, salvo que se escriba algo en él.
+  lo tiene cada archivo, salvo que se escriba algo en él. También se
+  pueden seleccionar carpetas: una carpeta elegida vale por todos los
+  archivos de audio que tiene debajo, a cualquier profundidad (hasta 1000
+  archivos de una vez).
 - Numerar las pistas de los archivos seleccionados en el orden de la
-  lista, con el total si se quiere.
+  lista, desde 1 en cada carpeta, con el total si se quiere.
 - Nombre → etiquetas y etiquetas → nombre, con un patrón como
   `%track% - %artist% - %title%`, y una vista previa del primer archivo
-  antes de hacer nada.
+  antes de hacer nada. En nombre → etiquetas, cada «/» es una carpeta de
+  las de encima del archivo: `%artist%/%album%/%track% - %title%`.
+- Buscar y reemplazar en un campo o en todos los de texto, con texto
+  normal o una expresión regular, y después un cambio de mayúsculas, con
+  una vista previa.
+- En el editor de un archivo abierto desde la lista, unas flechas pasan al
+  archivo anterior o al siguiente de ella.
 - Una lista de los cambios para confirmar antes de cada guardado (un
   ajuste puede saltarla), y «Deshacer el último guardado», que devuelve a
   como estaban los archivos del último guardado o cambio de nombre.

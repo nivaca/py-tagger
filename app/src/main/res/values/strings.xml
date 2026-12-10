@@ -12,14 +12,66 @@
 
     <!-- Selection -->
     <plurals name="selected">
-        <item quantity="one">%1$d file</item>
-        <item quantity="other">%1$d files</item>
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
     </plurals>
     <string name="action_edit">Edit</string>
     <string name="action_number">Number the tracks</string>
     <string name="action_from_name">File name → tags</string>
     <string name="action_to_name">Tags → file name</string>
     <string name="action_all">Select all</string>
+
+    <string name="action_replace">Find and replace</string>
+    <string name="gathering">Looking for audio files…</string>
+    <plurals name="found">
+        <item quantity="one">%1$d file found</item>
+        <item quantity="other">%1$d files found</item>
+    </plurals>
+    <string name="no_audio_in_folders">There are no audio files in what you selected.</string>
+    <string name="too_many_title">Too many files</string>
+    <string name="too_many_files">Audio files in what you selected: %1$d. py-tagger works with %2$d at most at once: select fewer folders, or go into one of them.</string>
+
+    <!-- Buscar y ordenar la lista -->
+    <string name="search">Search</string>
+    <string name="search_hint">Name, artist or title</string>
+    <string name="no_match">Nothing here matches «%1$s».</string>
+    <string name="sort">Sort</string>
+    <string name="sort_by">Sort files by</string>
+    <string-array name="sorts">
+        <item>Name</item>
+        <item>Title</item>
+        <item>Artist</item>
+        <item>Track number</item>
+        <item>Date, newest first</item>
+    </string-array>
+
+    <!-- Buscar y reemplazar -->
+    <string name="replace_in">In</string>
+    <string name="replace_all_fields">Every text field</string>
+    <string name="replace_find">Find</string>
+    <string name="replace_with">Replace with</string>
+    <string name="replace_match_case">Match case</string>
+    <string name="replace_regex">Regular expression ($1, $2… in the replacement)</string>
+    <string name="replace_case">Then the case</string>
+    <string-array name="case_changes">
+        <item>Leave it as it is</item>
+        <item>Title Case</item>
+        <item>Sentence case</item>
+        <item>lower case</item>
+        <item>UPPER CASE</item>
+    </string-array>
+    <string name="replace_nothing">No file changes.</string>
+    <plurals name="replace_count">
+        <item quantity="one">%1$d file changes:</item>
+        <item quantity="other">%1$d files change. The first ones:</item>
+    </plurals>
+    <string name="replace_bad_regex">The expression is not valid: %1$s</string>
+
+    <!-- Del archivo anterior al siguiente, en el editor -->
+    <string name="previous">Previous file</string>
+    <string name="next">Next file</string>
+    <string name="position">%1$d of %2$d</string>
+    <string name="unsaved_move">Save the changes before going to the other file?</string>
 
     <!-- El menú -->
     <string name="undo">Undo last save</string>
@@ -136,7 +188,12 @@
         <item quantity="other">The %1$d files get the track numbers 1 to %1$d, in the order of the list.</item>
     </plurals>
     <string name="number_total">Set the total too (%1$d)</string>
-    <string name="pattern_help">Text outside the placeholders must be in the name as it is. Placeholders:</string>
+    <plurals name="number_help_folders">
+        <item quantity="one">The %1$d files are numbered from 1, in the order of the list.</item>
+        <item quantity="other">The %1$d files are numbered from 1 in each of the %2$d folders, in the order of the list.</item>
+    </plurals>
+    <string name="number_total_folders">Set the total too (the number of files in each folder)</string>
+    <string name="pattern_help">Text outside the placeholders must be in the name as it is. Each «/» stands for a folder above the file, so that the artist or the album can be read from the folders. Placeholders:</string>
     <string name="pattern_help_name">Placeholders are replaced by the tags of each file; the rest is kept as it is. Placeholders:</string>
     <string name="pattern_no_match">The name does not fit the pattern.</string>
     <string name="pattern_unknown">Unknown placeholders: %1$s</string>
@@ -210,5 +267,5 @@
     <string name="language_system">As the system</string>
 
     <!-- Help -->
-    <string name="help_text" formatted="false">Choose a folder with the menu. Touch a folder to go into it, and the path at the top (or Back) to go up. Touch a file to edit its tags.\n\nKeep a file pressed to select it, then touch others: with several files you can edit them together, number their tracks in the order of the list, fill their tags from their names, or rename them from their tags. A pattern like «%track% - %artist% - %title%» says where each field is in the name.\n\nIn the editor, a field can hold several values, one per line. «More fields» shows the rest, and «Advanced» (with one file) every tag the file has, with the key of its format.\n\nNothing is written until you save. Then py-tagger reads the file again and checks that the sound is exactly the same. «Undo last save» puts the files of the last save, or the last renaming, back as they were.\n\nFiles opened from another app («Open with», «Share») can be saved only if that app allowed writing them.</string>
+    <string name="help_text" formatted="false">Choose a folder with the menu. Touch a folder to go into it, and the path at the top (or Back) to go up. Touch a file to edit its tags.\n\nKeep a file or a folder pressed to select it, then touch others: with several files you can edit them together, number their tracks in the order of the list, fill their tags from their names, rename them from their tags, or find and replace text in their fields. A selected folder stands for every audio file inside it, in its subfolders too; tracks are numbered from 1 in each folder. A pattern like «%track% - %artist% - %title%» says where each field is in the name, and «%artist%/%album%/%track% - %title%» reads the two folders above the file as well.\n\nThe magnifying glass filters the list by name, artist or title, and the button beside it sorts it. When a file is opened from the list, the arrows at the top of the editor go to the previous or the next file.\n\nIn the editor, a field can hold several values, one per line. «More fields» shows the rest, and «Advanced» (with one file) every tag the file has, with the key of its format.\n\nNothing is written until you save. Then py-tagger reads the file again and checks that the sound is exactly the same. «Undo last save» puts the files of the last save, or the last renaming, back as they were.\n\nFiles opened from another app («Open with», «Share») can be saved only if that app allowed writing them.</string>
 </resources>

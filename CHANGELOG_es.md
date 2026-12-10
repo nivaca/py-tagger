@@ -4,6 +4,25 @@ Los cambios de py-tagger, un editor de las etiquetas de los archivos de
 música para Android. El código está en
 [GitHub](https://github.com/nivaca/py-tagger).
 
+## Sin publicar
+
+- Las carpetas se pueden seleccionar como los archivos: una carpeta
+  elegida vale por todos los archivos de audio que tiene, también en sus
+  subcarpetas (hasta 1000 archivos de una vez).
+- La numeración empieza en 1 en cada carpeta, con el total de esa carpeta.
+- En Nombre → etiquetas, cada «/» del patrón es una carpeta de las que hay
+  encima del archivo, como en `%artist%/%album%/%track% - %title%`.
+- Buscar y reemplazar en un campo o en todos los de texto, con texto
+  normal o una expresión regular, y después un cambio de mayúsculas (como
+  en un título, como en una oración, minúsculas, mayúsculas); una vista
+  previa muestra lo que cambia.
+- La lista se puede filtrar por nombre, artista o título, y ordenar por
+  nombre, título, artista, número de pista o fecha. Los números de los
+  nombres se ordenan por su valor («No.2» antes de «No.10»).
+- Un archivo abierto desde la lista muestra su lugar en ella («3 de 12»), y
+  dos flechas pasan al anterior o al siguiente, preguntando antes si hay
+  cambios sin guardar.
+
 ## 1.0 — 2026-12-10
 
 La primera versión.

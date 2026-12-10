@@ -6,7 +6,7 @@ FLAC, Ogg Vorbis and Opus), one file or many at once, without ever
 rewriting their sound. Nicolas Vaughan made it in December 2026. Like
 py-record, it has no desktop version behind it, but it was built in the same
 way as my other programs, and it took its build and its release tools from
-py-record; the current one is 1.0. Here I explain how it was made, in nine
+py-record; the current one is 1.0. Here I explain how it was made, in ten
 stages.
 
 py-tagger is free software, under the GNU General Public License, version
@@ -252,10 +252,57 @@ app of my F-Droid repository, and the source of the tag on Zenodo, whose
 concept DOI, 10.5281/zenodo.25057872, leads always to the newest version.
 
 
+10. Folders, search and the next file
+-------------------------------------
+
+After the first release I used the app on my own music, and the first
+thing missing was work on many folders at once: an artist with several
+albums, each in its folder, had to be done one folder at a time. So the
+browser now lets a folder be selected like a file, by a long touch, and a
+selected folder stands for every audio file under it, at any depth. The
+folders are only searched when an action is chosen, in the background and
+with a bar that can be cancelled; their own files come first, then their
+subfolders, in the order of the list. More than 1,000 files at once are
+refused with a message, since the tags of every file, covers included, are
+read into memory before anything is written, and a phone has not so much
+of it.
+
+Each action had to decide what a folder means for it. Numbering starts
+again at 1 in each folder, with the total of that folder, because one
+folder is usually one album; the list to confirm shows the name of each
+folder above its files. The patterns of File name → tags learnt to read the
+folders: each "/" stands for one folder above the file, so that
+`%artist%/%album%/%track% - %title%` takes the artist and the album from
+the two folders over a file, and the preview shows the file with those
+folders. A placeholder never crosses a "/". Tags → file name still only
+renames a file inside its own folder, and two files of the same folder may
+not get the same name.
+
+Then came three smaller things. Find and replace changes a text in one
+field, or in every text field (title, artist, album, album artist, genre,
+composer and the like, but not numbers, dates, comments or lyrics), with a
+plain text or a regular expression, and can change the case afterwards
+(Title Case, sentence case, lower or upper). It shows at once how many
+files change and how. The list can be filtered, by the name of a file or
+by its artist and title, without accents or case mattering; and sorted by
+name, title, artist, track number or date. Sorting brought out that "Fugue
+No.10" came before "Fugue No.2"; names and titles are now compared with
+the numbers in them by their value. Last, a file opened from the list
+shows in the editor where it is ("3 of 12"), with two arrows to go to the
+previous or the next file of the list, asking first about unsaved changes.
+
+I tried all of it on the phone with a small tree of test files in three
+formats, without saving anything, since a save there would have taken the
+place of a real one in "Undo last save": each action was followed up to
+its confirmation, and the files were checked afterwards to be byte for byte
+as before. This found that the keyboard stayed open when moving to the next
+file, and that the label of "every text field" was cut in its menu.
+
+
 Testing
 -------
 
-There are 29 tests in Kotlin, run on the JVM, and 20 in Python. They use
+There are 34 tests in Kotlin, run on the JVM, and 20 in Python. They use
 samples of every format made with FFmpeg: MP3 with ID3v2.3, and with 2.4
 and an ID3v1 tag; FLAC; Ogg Vorbis; Opus; M4A with AAC, with the sound
 before and after `moov`, and with ALAC. Each sample is read, written with
@@ -268,9 +315,11 @@ removing every tag leaves a valid file. Other tests build by hand the cases
 the samples do not have: ID3v2.2, unsynchronised and compressed frames,
 2.4 tags with plain sizes, UTF-16 text and numbered genres; Ogg pages
 checked for their CRC and numbering after a change of size; FLAC files
-checked with `flac -t`; and the patterns, the sizes of images, files that
-are not audio, the settings and the undo history in their JSON, the list
-of changes, the Spanish of every text, and the licences.
+checked with `flac -t`; and the patterns (those that read folders too),
+find and replace with its changes of case, the order of names with numbers,
+the sizes of images, files that are not audio, the settings and the undo
+history in their JSON, the list of changes, the Spanish of every text, and
+the licences.
 
 The app was also tried on the phone, through `adb`: the browser, the
 editor of one file and of several, the advanced view, a cover added and
@@ -278,9 +327,10 @@ found byte for byte in the file, numbering of an Ogg and an Opus file
 (their sound checked again on the computer), both passages between names
 and tags, undo of a save and of a renaming (the files back to their
 checksums), a file opened from another app, the Spanish interface, and the
-dates kept with "All files access".
+dates kept with "All files access". For the folders, the search, the
+sorting and the arrows of the editor, see the tenth stage.
 
 Without the texts of `LICENSES/`, the documentation, the sample files and
-Gradle's wrapper, py-tagger has 68 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 8,250 lines:
-4,450 of Kotlin in the app, 620 in its tests and 2,090 in the tools.
+Gradle's wrapper, py-tagger has 74 files of its own (code, layouts, texts,
+icons, build files, the store texts, tests and tools) with about 9,000
+lines: 4,980 of Kotlin in the app, 710 in its tests and 2,090 in the tools.

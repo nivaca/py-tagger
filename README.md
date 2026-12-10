@@ -63,7 +63,9 @@ What it does
 ------------
 
 - A folder browser over the folder chosen once (and its subfolders), with
-  the format and the title and artist of each file. Files can also be
+  the format and the title and artist of each file. The list can be
+  filtered by name, artist or title, and sorted by name, title, artist,
+  track number or date. Files can also be
   opened from another app, with "Open with" or "Share".
 - The usual fields: title, artist, album, album artist, date, track and
   disc (each with its total), genre (with the ID3 genres to choose from)
@@ -78,12 +80,20 @@ What it does
   are.
 - Several files at once: a long touch selects them, then Edit shows the
   fields they share; a field that differs is kept as each file has it,
-  unless something is written in it.
-- Number the tracks of the selected files in the order of the list, with
-  the total if wanted.
+  unless something is written in it. Folders can be selected too: a
+  selected folder stands for every audio file under it, at any depth (up
+  to 1,000 files at once).
+- Number the tracks of the selected files in the order of the list, from 1
+  in each folder, with the total if wanted.
 - File name → tags and tags → file name, with a pattern such as
   `%track% - %artist% - %title%`, and a preview of the first file before
-  anything is done.
+  anything is done. In file name → tags, each "/" stands for a folder above
+  the file: `%artist%/%album%/%track% - %title%`.
+- Find and replace in one field or in every text field, with plain text or
+  a regular expression, and then a change of case (Title Case, sentence
+  case, lower or upper), with a preview.
+- In the editor of a file opened from the list, arrows go to the previous
+  or the next file of the list.
 - A list of the changes to confirm before each save (a setting can skip
   it), and "Undo last save", which puts back the files of the last save or
   renaming as they were.

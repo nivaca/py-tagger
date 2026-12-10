@@ -25,8 +25,10 @@ import java.io.File
 import java.io.FileDescriptor
 import java.io.IOException
 
-/** A file or folder of the tree: its URI, document id, name, whether it is a folder, size and date (ms). */
-data class Entry(val uri: Uri, val id: String, val name: String, val folder: Boolean, val size: Long, val modified: Long)
+/** A file or folder of the tree: its URI, document id, name, whether it is a folder, size and date (ms); PARENT is
+ * the id of the folder it is in, and DIRS the names of the folders above it, from the top down. */
+data class Entry(val uri: Uri, val id: String, val name: String, val folder: Boolean, val size: Long, val modified: Long,
+                 val parent: String = "", val dirs: List<String> = emptyList())
 
 /** A Target over a document opened for reading and writing, by position (pread and pwrite). */
 class FdTarget(private val pfd: ParcelFileDescriptor) : Target, AutoCloseable {
@@ -71,8 +73,9 @@ class FdSource(private val pfd: ParcelFileDescriptor) : Source, AutoCloseable {
 }
 
 object Docs {
-    /** The children of folder ID in TREE: folders first, then audio files, each group by name. */
-    fun list(context: Context, tree: Uri, id: String): List<Entry> {
+    /** The children of folder ID in TREE: folders first, then audio files, each group by name. DIRS are the names
+     * of the folders down to ID, ID's own included. */
+    fun list(context: Context, tree: Uri, id: String, dirs: List<String> = emptyList()): List<Entry> {
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id)
         val out = mutableListOf<Entry>()
         val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE,
@@ -87,11 +90,35 @@ object Docs {
                 if (name.startsWith(".")) continue
                 if (!folder && !Codecs.isAudioName(name) && !mime.startsWith("audio/")) continue
                 out += Entry(DocumentsContract.buildDocumentUriUsingTree(tree, docId), docId, name, folder,
-                    if (c.isNull(3)) 0 else c.getLong(3), if (c.isNull(4)) 0 else c.getLong(4))
+                    if (c.isNull(3)) 0 else c.getLong(3), if (c.isNull(4)) 0 else c.getLong(4), id, dirs)
             }
         }
-        val collator = java.text.Collator.getInstance()
-        return out.sortedWith(compareBy<Entry> { !it.folder }.thenComparator { a, b -> collator.compare(a.name, b.name) })
+        val natural = Natural()
+        return out.sortedWith(compareBy<Entry> { !it.folder }.thenComparator { a, b -> natural.compare(a.name, b.name) })
+    }
+
+    /**
+     * The audio files of ENTRIES, in their order, each folder replaced by every file under it, at any depth (its
+     * own files first, then its folders). FOUND hears how many there are so far; STOP ends the search early.
+     */
+    fun files(context: Context, tree: Uri, entries: List<Entry>, found: (Int) -> Unit = {},
+              stop: () -> Boolean = { false }): List<Entry> {
+        val out = mutableListOf<Entry>()
+        val seen = HashSet<String>()
+        fun walk(e: Entry) {
+            if (stop()) return
+            if (!e.folder) {
+                if (seen.add(e.id)) out += e
+                return
+            }
+            // (una carpeta ilegible no detiene las demás)
+            val children = try { list(context, tree, e.id, e.dirs + e.name) } catch (_: Exception) { return }
+            children.filter { !it.folder }.forEach { walk(it) }
+            found(out.size)
+            children.filter { it.folder }.forEach { walk(it) }
+        }
+        entries.forEach { walk(it) }
+        return out
     }
 
     /** The display name of URI ("" if unknown). */
@@ -163,5 +190,32 @@ object Docs {
     fun folderName(id: String): String {
         val path = id.substringAfter(':', id)
         return if (path.isEmpty()) id.substringBefore(':').let { if (it == "primary") "/" else it } else path.substringAfterLast('/')
+    }
+}
+
+/**
+ * Texts in the order people expect: the numbers in them by their value («Track 2» before «Track 10»), the rest as
+ * the language of the phone sorts it (COLLATOR).
+ */
+class Natural(private val collator: java.text.Collator = java.text.Collator.getInstance()) : Comparator<String> {
+    // trozos de cifras y trozos de lo demás
+    private val chunk = Regex("\\d+|\\D+")
+
+    override fun compare(a: String, b: String): Int {
+        val x = chunk.findAll(a).map { it.value }.toList()
+        val y = chunk.findAll(b).map { it.value }.toList()
+        for (i in 0 until minOf(x.size, y.size)) {
+            val p = x[i]
+            val q = y[i]
+            val c = if (p[0].isDigit() && q[0].isDigit()) {
+                // by value first; "07" and "7" then by their length
+                val n = p.trimStart('0').ifEmpty { "0" }
+                val m = q.trimStart('0').ifEmpty { "0" }
+                if (n.length != m.length) n.length - m.length else n.compareTo(m).takeIf { it != 0 } ?: (p.length - q.length)
+            // («No. 6» y «No.6» van juntos: los espacios junto a un número no cuentan)
+            } else collator.compare(p.trim(), q.trim())
+            if (c != 0) return c
+        }
+        return x.size - y.size
     }
 }
