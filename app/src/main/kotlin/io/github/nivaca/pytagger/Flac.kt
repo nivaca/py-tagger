@@ -113,5 +113,5 @@ class FlacFile private constructor(
         return Rebuild(out.toByteArray(), ByteArray(0))
     }
 
-    override val version: String get() = "FLAC · Vorbis comments"
+    override val version: String get() = "Vorbis comments"
 }

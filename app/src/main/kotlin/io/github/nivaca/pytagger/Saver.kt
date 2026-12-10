@@ -19,8 +19,16 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 
-/** A file that can be read and written by position: on Android, the channel of a document opened "rw". */
-class Target(private val channel: FileChannel) : Source {
+/** A file that can be read and written by position: on Android, a document opened "rw". */
+interface Target : Source {
+    fun write(pos: Long, b: ByteArray)
+    fun truncate(size: Long)
+    /** Waits until what was written is on the disk. */
+    fun force()
+}
+
+/** A Target over a file channel (the tests, and the copy made while saving). */
+class ChannelTarget(private val channel: FileChannel) : Target {
     override val size: Long get() = channel.size()
 
     override fun read(pos: Long, len: Int): ByteArray {
@@ -31,16 +39,16 @@ class Target(private val channel: FileChannel) : Source {
         return buf.array().copyOf(buf.position())
     }
 
-    fun write(pos: Long, b: ByteArray) {
+    override fun write(pos: Long, b: ByteArray) {
         val buf = ByteBuffer.wrap(b)
         while (buf.hasRemaining()) channel.write(buf, pos + buf.position())
     }
 
-    fun truncate(size: Long) {
+    override fun truncate(size: Long) {
         channel.truncate(size)
     }
 
-    fun force() = channel.force(true)
+    override fun force() = channel.force(true)
 }
 
 /** What a file had before a save, to put it back: its head and tail, and for Ogg the numbering. */
@@ -78,7 +86,7 @@ object Saver {
         val temp = File.createTempFile("py-tagger-", ".part", tempDir)
         try {
             RandomAccessFile(temp, "rw").use { raf ->
-                val out = Target(raf.channel)
+                val out = ChannelTarget(raf.channel)
                 var pos = 0L
                 out.write(pos, rebuild.head)
                 pos += rebuild.head.size

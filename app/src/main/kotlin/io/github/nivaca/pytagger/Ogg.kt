@@ -289,5 +289,5 @@ class OggFile private constructor(
         return md.digest()
     }
 
-    override val version: String get() = format.label + " · Vorbis comments"
+    override val version: String get() = "Vorbis comments"
 }

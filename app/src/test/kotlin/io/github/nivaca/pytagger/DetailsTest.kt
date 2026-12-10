@@ -158,6 +158,10 @@ class DetailsTest {
         }
         assertEquals("07 AC_DC_ What_.flac", name)
         assertNull(Patterns.format("%title%", "a.mp3") { "" })
+        // los separadores de un campo vacío se van
+        assertEquals("Song.mp3", Patterns.format("%track% - %title%", "a.mp3") { f -> if (f == Field.TITLE) "Song" else "" })
+        assertEquals("A - Song.mp3", Patterns.format("%artist% - %album% - %title%", "a.mp3") { f ->
+            when (f) { Field.ARTIST -> "A"; Field.TITLE -> "Song"; else -> "" } })
     }
 
     @Test fun imageSizes() {

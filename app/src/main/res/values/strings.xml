@@ -1,3 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">py-tagger</string>
+    <string name="editor_label">Edit tags</string>
+
+    <!-- La carpeta -->
+    <string name="choose_folder">Choose a folder</string>
+    <string name="no_folder">Choose the folder where your music is. py-tagger shows its audio files (MP3, FLAC, Ogg, Opus, M4A) and the folders inside it.\n\nYou can also open a file from another app, with «Open with» or «Share».</string>
+    <string name="folder_empty">There are no audio files or folders here.</string>
+    <string name="folder_unreadable">This folder cannot be read now. Choose it again.</string>
+    <string name="no_tags">no tags</string>
+
+    <!-- Selection -->
+    <plurals name="selected">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="action_edit">Edit</string>
+    <string name="action_number">Number the tracks</string>
+    <string name="action_from_name">File name → tags</string>
+    <string name="action_to_name">Tags → file name</string>
+    <string name="action_all">Select all</string>
+
+    <!-- El menú -->
+    <string name="undo">Undo last save</string>
+    <string name="settings">Settings</string>
+    <string name="help">Help</string>
+    <string name="licences">Licences</string>
+    <string name="about">About</string>
+    <string name="version">version %1$s</string>
+    <string name="about_text">An editor of the tags of audio files: MP3, FLAC, Ogg Vorbis, Opus and MP4 (M4A). Only the tags are written; the sound is never touched, and the app checks it after each save. It does not use the internet.</string>
+    <string name="licence">Free software under the GNU General Public License, version 3 or later.</string>
+
+    <!-- The editor -->
+    <plurals name="files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="cover">Cover</string>
+    <string name="cover_menu">Cover…</string>
+    <string name="cover_none">Add a cover…</string>
+    <string name="cover_different">Covers differ…</string>
+    <string name="cover_choose">Choose an image…</string>
+    <string name="cover_save">Save the image…</string>
+    <string name="cover_remove">Remove the pictures</string>
+    <string name="image_saved">Image saved</string>
+    <string name="not_an_image">That file is not an image.</string>
+    <string name="more_fields">More fields</string>
+    <string name="values_help">A field can hold several values (two artists, for example): one per line.</string>
+    <string name="several_files_help">The fields are those of all the files. An empty field marked «different» is kept as each file has it, unless you write in it.</string>
+    <string name="different_values">different: kept</string>
+    <string name="date_hint">2024 or 2024-05-17</string>
+    <string name="save">Save</string>
+    <string name="advanced">Advanced</string>
+    <string name="discard_changes">Discard changes</string>
+    <string name="undo_unsaved">Save or discard your changes first.</string>
+    <string name="unsaved_title">Unsaved changes</string>
+    <string name="unsaved_text">Save the changes before leaving?</string>
+    <string name="discard">Discard</string>
+    <string name="confirm_title">Save these changes?</string>
+    <string name="change_added">added</string>
+    <string name="change_replaced">replaced</string>
+    <string name="change_removed">removed</string>
+    <plurals name="other_changes">
+        <item quantity="one">%1$d other tag changes (Advanced)</item>
+        <item quantity="other">%1$d other tags change (Advanced)</item>
+    </plurals>
+
+    <!-- Fields -->
+    <string name="field_title">Title</string>
+    <string name="field_artist">Artist</string>
+    <string name="field_album">Album</string>
+    <string name="field_album_artist">Album artist</string>
+    <string name="field_date">Date</string>
+    <string name="field_track">Track</string>
+    <string name="field_track_total">of</string>
+    <string name="field_disc">Disc</string>
+    <string name="field_disc_total">of</string>
+    <string name="field_genre">Genre</string>
+    <string name="field_comment">Comment</string>
+    <string name="field_composer">Composer</string>
+    <string name="field_lyricist">Lyricist</string>
+    <string name="field_conductor">Conductor</string>
+    <string name="field_grouping">Grouping</string>
+    <string name="field_bpm">BPM</string>
+    <string name="field_label">Label</string>
+    <string name="field_copyright">Copyright</string>
+    <string name="field_isrc">ISRC</string>
+    <string name="field_encoded_by">Encoded by</string>
+    <string name="field_lyrics">Lyrics</string>
+
+    <!-- What the file is -->
+    <string name="bits_n">%1$d-bit</string>
+    <string name="mono">mono</string>
+    <string name="stereo">stereo</string>
+    <string name="channels_n">%1$d channels</string>
+    <string-array name="picture_types">
+        <item>Other</item>
+        <item>File icon</item>
+        <item>Other file icon</item>
+        <item>Front cover</item>
+        <item>Back cover</item>
+        <item>Leaflet</item>
+        <item>Media</item>
+        <item>Lead artist</item>
+        <item>Artist</item>
+        <item>Conductor</item>
+        <item>Band</item>
+        <item>Composer</item>
+        <item>Lyricist</item>
+        <item>Recording location</item>
+        <item>During recording</item>
+        <item>During performance</item>
+        <item>Screen capture</item>
+        <item>A bright coloured fish</item>
+        <item>Illustration</item>
+        <item>Band logo</item>
+        <item>Publisher logo</item>
+    </string-array>
+
+    <!-- Advanced -->
+    <string name="raw_add">Add</string>
+    <string name="raw_edit">Tag</string>
+    <string name="raw_key">Key</string>
+    <string name="raw_value">Value</string>
+    <string name="raw_kept">%1$s, kept as it is</string>
+    <string name="raw_opaque_help">py-tagger keeps this as it is, without reading it. It can only be deleted.</string>
+    <string name="raw_bad_key">Not a key this format can have. For example: %1$s</string>
+    <string name="raw_empty">Write a value, or delete the tag.</string>
+    <string name="raw_number">This tag holds a number.</string>
+    <string name="delete">Delete</string>
+
+    <!-- Batches -->
+    <plurals name="number_help">
+        <item quantity="one">The file gets track number 1.</item>
+        <item quantity="other">The %1$d files get the track numbers 1 to %1$d, in the order of the list.</item>
+    </plurals>
+    <string name="number_total">Set the total too (%1$d)</string>
+    <string name="pattern_help">Text outside the placeholders must be in the name as it is. Placeholders:</string>
+    <string name="pattern_help_name">Placeholders are replaced by the tags of each file; the rest is kept as it is. Placeholders:</string>
+    <string name="pattern_no_match">The name does not fit the pattern.</string>
+    <string name="pattern_unknown">Unknown placeholders: %1$s</string>
+    <string name="pattern_skipped">does not fit the pattern: left as it is</string>
+    <string name="pattern_empty">no name: left as it is</string>
+    <string name="rename">Rename</string>
+    <string name="nothing_to_rename">The names are already those.</string>
+
+    <!-- Progreso e informes -->
+    <string name="reading">Reading…</string>
+    <string name="saving">Saving…</string>
+    <string name="renaming">Renaming…</string>
+    <string name="undoing">Undoing…</string>
+    <string name="nothing_to_save">Nothing has changed.</string>
+    <string name="nothing_to_undo">There is nothing to undo.</string>
+    <string name="not_read">Some files could not be read</string>
+    <string name="not_saved">Not saved</string>
+    <string name="and_more">… and %1$d more</string>
+    <plurals name="saved">
+        <item quantity="one">%1$d file saved</item>
+        <item quantity="other">%1$d files saved</item>
+    </plurals>
+    <plurals name="renamed">
+        <item quantity="one">%1$d file renamed</item>
+        <item quantity="other">%1$d files renamed</item>
+    </plurals>
+    <plurals name="undone">
+        <item quantity="one">%1$d file put back</item>
+        <item quantity="other">%1$d files put back</item>
+    </plurals>
+    <plurals name="failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <plurals name="undo_question">
+        <item quantity="one">Put back the file of the last save as it was before?</item>
+        <item quantity="other">Put back the %1$d files of the last save as they were before?</item>
+    </plurals>
+    <string name="dates_title">File dates</string>
+    <plurals name="dates_lost">
+        <item quantity="one">Android did not let py-tagger keep the date of %1$d file: it now has today\'s date. To keep dates, Android asks for «All files access».</item>
+        <item quantity="other">Android did not let py-tagger keep the date of %1$d files: they now have today\'s date. To keep dates, Android asks for «All files access».</item>
+    </plurals>
+    <string name="dates_allow">Allow</string>
+    <string name="dates_stop">Don\'t keep dates</string>
+    <string name="later">Later</string>
+
+    <!-- Errors -->
+    <string name="error_unknown">Not an audio file py-tagger knows</string>
+    <string name="error_damaged">The file seems damaged</string>
+    <string name="error_unsupported">py-tagger cannot write this kind of file</string>
+    <string name="error_too_big">Too big for this format</string>
+    <string name="error_changed">The file changed since it was opened; open it again.</string>
+    <string name="error_read_only">The app that gave this file allowed only reading it. Open its folder in py-tagger to edit it.</string>
+    <string name="error_not_found">The file is no longer there.</string>
+    <string name="error_io">Could not read or write: %1$s</string>
+    <string name="error_memory">Not enough memory.</string>
+    <string name="error_rename">Could not rename</string>
+
+    <!-- Settings -->
+    <string name="id3_version">ID3 version in MP3 files</string>
+    <string name="id3_23">ID3v2.3 (every player reads it)</string>
+    <string name="id3_24">ID3v2.4</string>
+    <string name="id3_help">The tags of each MP3 saved are written in this version. 2.4 stores text in UTF-8 and several values better, but some old players and car stereos do not read it.</string>
+    <string name="confirm_setting">Confirm before saving</string>
+    <string name="confirm_help">Show what will change, field by field, before writing anything.</string>
+    <string name="keep_dates">Keep the dates of files</string>
+    <string name="keep_dates_help">After saving, give each file back the date it had, so that players and sync programs do not take it for a new file.</string>
+    <string name="keep_dates_permission">Android only lets an app change file dates with «All files access»: without it, saved files get today\'s date.</string>
+    <string name="language">Language</string>
+    <string name="language_system">As the system</string>
+
+    <!-- Help -->
+    <string name="help_text" formatted="false">Choose a folder with the menu. Touch a folder to go into it, and the path at the top (or Back) to go up. Touch a file to edit its tags.\n\nKeep a file pressed to select it, then touch others: with several files you can edit them together, number their tracks in the order of the list, fill their tags from their names, or rename them from their tags. A pattern like «%track% - %artist% - %title%» says where each field is in the name.\n\nIn the editor, a field can hold several values, one per line. «More fields» shows the rest, and «Advanced» (with one file) every tag the file has, with the key of its format.\n\nNothing is written until you save. Then py-tagger reads the file again and checks that the sound is exactly the same. «Undo last save» puts the files of the last save, or the last renaming, back as they were.\n\nFiles opened from another app («Open with», «Share») can be saved only if that app allowed writing them.</string>
 </resources>

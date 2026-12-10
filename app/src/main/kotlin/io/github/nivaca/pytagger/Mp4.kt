@@ -287,7 +287,7 @@ class Mp4File private constructor(
         }
     }
 
-    override val version: String get() = "MP4" + (if (codec.isNotEmpty()) " · $codec" else "") + " · iTunes"
+    override val version: String get() = (if (codec.isNotEmpty()) "$codec · " else "") + "iTunes"
 
     override fun build(src: Source, tag: Tag, options: Options): Rebuild {
         val newMoov = rebuildMoov(tag, options.padding)

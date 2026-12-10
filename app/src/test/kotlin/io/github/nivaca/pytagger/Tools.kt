@@ -27,7 +27,7 @@ object Tools {
     fun bytes(name: String): ByteArray = Tools::class.java.classLoader!!.getResourceAsStream(name)!!.use { it.readBytes() }
 
     /** Runs ACTION with FILE open for reading and writing. */
-    fun <T> open(file: File, action: (Target) -> T): T = RandomAccessFile(file, "rw").use { action(Target(it.channel)) }
+    fun <T> open(file: File, action: (Target) -> T): T = RandomAccessFile(file, "rw").use { action(ChannelTarget(it.channel)) }
 
     fun read(file: File): TagFile = open(file) { Codecs.read(it) }
 

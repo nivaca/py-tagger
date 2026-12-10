@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The icon of py-tagger: a label, like those tied to things, with a musical note on it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#1d2731"/>
+  <path fill="#f0b23c" fill-rule="evenodd"
+        d="M100,60H196a16,16 0 0 1 16,16V180a16,16 0 0 1 -16,16H100L40,128Z M70,128a12,12 0 1,0 24,0a12,12 0 1,0 -24,0Z"/>
+  <path fill="#1d2731"
+        d="M156,84h10v70a20,16 0 1,1 -10,-13.9Z M166,84c6,14 28,18 26,40c-2,-12 -14,-16 -26,-18Z"/>
+</svg>

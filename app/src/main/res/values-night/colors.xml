@@ -1,0 +1,4 @@
+<resources>
+    <!-- un archivo seleccionado, oscuro bajo el texto claro -->
+    <color name="selected_row">#2b3b63</color>
+</resources>

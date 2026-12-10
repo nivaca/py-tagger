@@ -1,2 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="editor_label">Editar etiquetas</string>
+
+    <!-- La carpeta -->
+    <string name="choose_folder">Elegir una carpeta</string>
+    <string name="no_folder">Elija la carpeta donde está su música. py-tagger muestra sus archivos de audio (MP3, FLAC, Ogg, Opus, M4A) y las carpetas que tiene dentro.\n\nTambién puede abrir un archivo desde otra app, con «Abrir con» o «Compartir».</string>
+    <string name="folder_empty">Aquí no hay archivos de audio ni carpetas.</string>
+    <string name="folder_unreadable">Ahora no se puede leer esta carpeta. Elíjala otra vez.</string>
+    <string name="no_tags">sin etiquetas</string>
+
+    <!-- La selección -->
+    <plurals name="selected">
+        <item quantity="one">%1$d archivo</item>
+        <item quantity="many">%1$d archivos</item>
+        <item quantity="other">%1$d archivos</item>
+    </plurals>
+    <string name="action_edit">Editar</string>
+    <string name="action_number">Numerar las pistas</string>
+    <string name="action_from_name">Nombre → etiquetas</string>
+    <string name="action_to_name">Etiquetas → nombre</string>
+    <string name="action_all">Seleccionar todo</string>
+
+    <!-- El menú -->
+    <string name="undo">Deshacer el último guardado</string>
+    <string name="settings">Ajustes</string>
+    <string name="help">Ayuda</string>
+    <string name="licences">Licencias</string>
+    <string name="about">Acerca de</string>
+    <string name="version">versión %1$s</string>
+    <string name="about_text">Un editor de las etiquetas de los archivos de audio: MP3, FLAC, Ogg Vorbis, Opus y MP4 (M4A). Solo escribe las etiquetas; el sonido no se toca nunca, y la app lo comprueba tras cada guardado. No usa internet.</string>
+    <string name="licence">Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior.</string>
+
+    <!-- El editor -->
+    <plurals name="files">
+        <item quantity="one">%1$d archivo</item>
+        <item quantity="many">%1$d archivos</item>
+        <item quantity="other">%1$d archivos</item>
+    </plurals>
+    <string name="cover">Portada</string>
+    <string name="cover_menu">Portada…</string>
+    <string name="cover_none">Añadir una portada…</string>
+    <string name="cover_different">Portadas distintas…</string>
+    <string name="cover_choose">Elegir una imagen…</string>
+    <string name="cover_save">Guardar la imagen…</string>
+    <string name="cover_remove">Quitar las imágenes</string>
+    <string name="image_saved">Imagen guardada</string>
+    <string name="not_an_image">Ese archivo no es una imagen.</string>
+    <string name="more_fields">Más campos</string>
+    <string name="values_help">Un campo puede tener varios valores (dos artistas, por ejemplo): uno por renglón.</string>
+    <string name="several_files_help">Los campos son los de todos los archivos. Un campo vacío marcado «distintos» queda como lo tiene cada archivo, salvo que escriba en él.</string>
+    <string name="different_values">distintos: se conservan</string>
+    <string name="date_hint">2024 o 2024-05-17</string>
+    <string name="save">Guardar</string>
+    <string name="advanced">Avanzado</string>
+    <string name="discard_changes">Descartar los cambios</string>
+    <string name="undo_unsaved">Guarde o descarte primero sus cambios.</string>
+    <string name="unsaved_title">Cambios sin guardar</string>
+    <string name="unsaved_text">¿Guardar los cambios antes de salir?</string>
+    <string name="discard">Descartar</string>
+    <string name="confirm_title">¿Guardar estos cambios?</string>
+    <string name="change_added">se añade</string>
+    <string name="change_replaced">se cambia</string>
+    <string name="change_removed">se quita</string>
+    <plurals name="other_changes">
+        <item quantity="one">Cambia %1$d etiqueta más (Avanzado)</item>
+        <item quantity="many">Cambian %1$d etiquetas más (Avanzado)</item>
+        <item quantity="other">Cambian %1$d etiquetas más (Avanzado)</item>
+    </plurals>
+
+    <!-- Los campos -->
+    <string name="field_title">Título</string>
+    <string name="field_artist">Artista</string>
+    <string name="field_album">Álbum</string>
+    <string name="field_album_artist">Artista del álbum</string>
+    <string name="field_date">Fecha</string>
+    <string name="field_track">Pista</string>
+    <string name="field_track_total">de</string>
+    <string name="field_disc">Disco</string>
+    <string name="field_disc_total">de</string>
+    <string name="field_genre">Género</string>
+    <string name="field_comment">Comentario</string>
+    <string name="field_composer">Compositor</string>
+    <string name="field_lyricist">Letrista</string>
+    <string name="field_conductor">Director</string>
+    <string name="field_grouping">Agrupación</string>
+    <string name="field_bpm">BPM</string>
+    <string name="field_label">Sello</string>
+    <string name="field_copyright">Copyright</string>
+    <string name="field_isrc">ISRC</string>
+    <string name="field_encoded_by">Codificado por</string>
+    <string name="field_lyrics">Letra</string>
+
+    <!-- Lo que es el archivo -->
+    <string name="bits_n">%1$d bits</string>
+    <string name="mono">mono</string>
+    <string name="stereo">estéreo</string>
+    <string name="channels_n">%1$d canales</string>
+    <string-array name="picture_types">
+        <item>Otra</item>
+        <item>Icono del archivo</item>
+        <item>Otro icono</item>
+        <item>Portada</item>
+        <item>Contraportada</item>
+        <item>Folleto</item>
+        <item>Disco</item>
+        <item>Artista principal</item>
+        <item>Artista</item>
+        <item>Director</item>
+        <item>Grupo</item>
+        <item>Compositor</item>
+        <item>Letrista</item>
+        <item>Lugar de la grabación</item>
+        <item>Durante la grabación</item>
+        <item>Durante la actuación</item>
+        <item>Captura de pantalla</item>
+        <item>Un pez de colores vivos</item>
+        <item>Ilustración</item>
+        <item>Logotipo del grupo</item>
+        <item>Logotipo del sello</item>
+    </string-array>
+
+    <!-- Avanzado -->
+    <string name="raw_add">Añadir</string>
+    <string name="raw_edit">Etiqueta</string>
+    <string name="raw_key">Clave</string>
+    <string name="raw_value">Valor</string>
+    <string name="raw_kept">%1$s, se conserva tal cual</string>
+    <string name="raw_opaque_help">py-tagger conserva esto tal cual, sin leerlo. Solo se puede borrar.</string>
+    <string name="raw_bad_key">Esa clave no existe en este formato. Por ejemplo: %1$s</string>
+    <string name="raw_empty">Escriba un valor, o borre la etiqueta.</string>
+    <string name="raw_number">Esta etiqueta guarda un número.</string>
+    <string name="delete">Borrar</string>
+
+    <!-- Varios archivos -->
+    <plurals name="number_help">
+        <item quantity="one">El archivo recibe la pista número 1.</item>
+        <item quantity="many">Los %1$d archivos reciben los números de pista del 1 al %1$d, en el orden de la lista.</item>
+        <item quantity="other">Los %1$d archivos reciben los números de pista del 1 al %1$d, en el orden de la lista.</item>
+    </plurals>
+    <string name="number_total">Poner también el total (%1$d)</string>
+    <string name="pattern_help">El texto fuera de los marcadores debe estar en el nombre tal cual. Marcadores:</string>
+    <string name="pattern_help_name">Los marcadores se cambian por las etiquetas de cada archivo; el resto queda tal cual. Marcadores:</string>
+    <string name="pattern_no_match">El nombre no se ajusta al patrón.</string>
+    <string name="pattern_unknown">Marcadores desconocidos: %1$s</string>
+    <string name="pattern_skipped">no se ajusta al patrón: queda como está</string>
+    <string name="pattern_empty">sin nombre: queda como está</string>
+    <string name="rename">Cambiar el nombre</string>
+    <string name="nothing_to_rename">Los nombres ya son esos.</string>
+
+    <!-- Progreso e informes -->
+    <string name="reading">Leyendo…</string>
+    <string name="saving">Guardando…</string>
+    <string name="renaming">Cambiando los nombres…</string>
+    <string name="undoing">Deshaciendo…</string>
+    <string name="nothing_to_save">No ha cambiado nada.</string>
+    <string name="nothing_to_undo">No hay nada que deshacer.</string>
+    <string name="not_read">Algunos archivos no se pudieron leer</string>
+    <string name="not_saved">No se guardó</string>
+    <string name="and_more">… y %1$d más</string>
+    <plurals name="saved">
+        <item quantity="one">%1$d archivo guardado</item>
+        <item quantity="many">%1$d archivos guardados</item>
+        <item quantity="other">%1$d archivos guardados</item>
+    </plurals>
+    <plurals name="renamed">
+        <item quantity="one">%1$d archivo con nombre nuevo</item>
+        <item quantity="many">%1$d archivos con nombre nuevo</item>
+        <item quantity="other">%1$d archivos con nombre nuevo</item>
+    </plurals>
+    <plurals name="undone">
+        <item quantity="one">%1$d archivo como antes</item>
+        <item quantity="many">%1$d archivos como antes</item>
+        <item quantity="other">%1$d archivos como antes</item>
+    </plurals>
+    <plurals name="failed">
+        <item quantity="one">%1$d con error</item>
+        <item quantity="many">%1$d con error</item>
+        <item quantity="other">%1$d con error</item>
+    </plurals>
+    <plurals name="undo_question">
+        <item quantity="one">¿Dejar el archivo del último guardado como estaba antes?</item>
+        <item quantity="many">¿Dejar los %1$d archivos del último guardado como estaban antes?</item>
+        <item quantity="other">¿Dejar los %1$d archivos del último guardado como estaban antes?</item>
+    </plurals>
+    <string name="dates_title">Fechas de los archivos</string>
+    <plurals name="dates_lost">
+        <item quantity="one">Android no dejó que py-tagger conservara la fecha de %1$d archivo: ahora tiene la de hoy. Para conservar las fechas, Android pide «Acceso a todos los archivos».</item>
+        <item quantity="many">Android no dejó que py-tagger conservara la fecha de %1$d archivos: ahora tienen la de hoy. Para conservar las fechas, Android pide «Acceso a todos los archivos».</item>
+        <item quantity="other">Android no dejó que py-tagger conservara la fecha de %1$d archivos: ahora tienen la de hoy. Para conservar las fechas, Android pide «Acceso a todos los archivos».</item>
+    </plurals>
+    <string name="dates_allow">Permitir</string>
+    <string name="dates_stop">No conservar las fechas</string>
+    <string name="later">Más tarde</string>
+
+    <!-- Errores -->
+    <string name="error_unknown">No es un archivo de audio que py-tagger conozca</string>
+    <string name="error_damaged">El archivo parece dañado</string>
+    <string name="error_unsupported">py-tagger no puede escribir este tipo de archivo</string>
+    <string name="error_too_big">Demasiado grande para este formato</string>
+    <string name="error_changed">El archivo cambió desde que se abrió; ábralo otra vez.</string>
+    <string name="error_read_only">La app que entregó este archivo solo permite leerlo. Abra su carpeta en py-tagger para editarlo.</string>
+    <string name="error_not_found">El archivo ya no está.</string>
+    <string name="error_io">No se pudo leer o escribir: %1$s</string>
+    <string name="error_memory">No hay memoria suficiente.</string>
+    <string name="error_rename">No se pudo cambiar el nombre</string>
+
+    <!-- Ajustes -->
+    <string name="id3_version">Versión de ID3 en los MP3</string>
+    <string name="id3_23">ID3v2.3 (la leen todos los reproductores)</string>
+    <string name="id3_24">ID3v2.4</string>
+    <string name="id3_help">Las etiquetas de cada MP3 que se guarde se escriben en esta versión. La 2.4 guarda el texto en UTF-8 y los valores múltiples mejor, pero algunos reproductores viejos y radios de coche no la leen.</string>
+    <string name="confirm_setting">Confirmar antes de guardar</string>
+    <string name="confirm_help">Mostrar lo que va a cambiar, campo por campo, antes de escribir nada.</string>
+    <string name="keep_dates">Conservar las fechas de los archivos</string>
+    <string name="keep_dates_help">Tras guardar, devolver a cada archivo la fecha que tenía, para que los reproductores y los programas de sincronización no lo tomen por un archivo nuevo.</string>
+    <string name="keep_dates_permission">Android solo deja que una app cambie las fechas de los archivos con «Acceso a todos los archivos»: sin él, los archivos guardados quedan con la fecha de hoy.</string>
+    <string name="language">Idioma</string>
+    <string name="language_system">El del sistema</string>
+
+    <!-- Ayuda -->
+    <string name="help_text" formatted="false">Elija una carpeta con el menú. Toque una carpeta para entrar en ella, y la ruta de arriba (o Atrás) para subir. Toque un archivo para editar sus etiquetas.\n\nMantenga pulsado un archivo para seleccionarlo, y toque otros: con varios archivos puede editarlos juntos, numerar sus pistas en el orden de la lista, llenar sus etiquetas con su nombre o cambiarles el nombre según sus etiquetas. Un patrón como «%track% - %artist% - %title%» dice dónde va cada campo en el nombre.\n\nEn el editor, un campo puede tener varios valores, uno por renglón. «Más campos» muestra los demás, y «Avanzado» (con un archivo) todas las etiquetas que tiene, con la clave de su formato.\n\nNada se escribe hasta que guarde. Entonces py-tagger lee otra vez el archivo y comprueba que el sonido sea exactamente el mismo. «Deshacer el último guardado» deja los archivos del último guardado, o del último cambio de nombres, como estaban.\n\nLos archivos abiertos desde otra app («Abrir con», «Compartir») solo se pueden guardar si esa app permite escribirlos.</string>
 </resources>

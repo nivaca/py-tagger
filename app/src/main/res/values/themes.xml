@@ -1,0 +1,9 @@
+<resources>
+    <!-- Sin la barra de acción de la ventana: la barra va en la disposición, debajo de la de estado -->
+    <style name="Theme.PyTagger" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <!-- the selection bar covers the window's bar instead of pushing it down -->
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

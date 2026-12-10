@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+ * Los archivos, a través del acceso a documentos de Android: la carpeta que
+ * se eligió (un árbol, con permiso para escribir), sus subcarpetas y
+ * archivos, abrir un documento para leer o escribir por posición, su
+ * nombre, su fecha, y cambiarle el nombre.
+ *
+ * La fecha de modificación: Android no da una forma de ponerla a un
+ * documento. Si el documento está en el almacenamiento del teléfono, se
+ * intenta con su ruta; Android solo lo permite si la app tiene «Acceso a
+ * todos los archivos».
+ */
+package io.github.nivaca.pytagger
+
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import android.os.ParcelFileDescriptor
+import android.provider.DocumentsContract
+import android.provider.DocumentsContract.Document
+import android.provider.OpenableColumns
+import android.system.ErrnoException
+import android.system.Os
+import java.io.File
+import java.io.FileDescriptor
+import java.io.IOException
+
+/** A file or folder of the tree: its URI, document id, name, whether it is a folder, size and date (ms). */
+data class Entry(val uri: Uri, val id: String, val name: String, val folder: Boolean, val size: Long, val modified: Long)
+
+/** A Target over a document opened for reading and writing, by position (pread and pwrite). */
+class FdTarget(private val pfd: ParcelFileDescriptor) : Target, AutoCloseable {
+    private val fd: FileDescriptor = pfd.fileDescriptor
+
+    override val size: Long get() = try { Os.fstat(fd).st_size } catch (e: ErrnoException) { throw IOException(e) }
+
+    override fun read(pos: Long, len: Int): ByteArray {
+        val n = maxOf(0L, minOf(len.toLong(), size - pos)).toInt()
+        val out = ByteArray(n)
+        var done = 0
+        while (done < n) {
+            val r = try { Os.pread(fd, out, done, n - done, pos + done) } catch (e: ErrnoException) { throw IOException(e) }
+            if (r <= 0) break
+            done += r
+        }
+        return if (done == n) out else out.copyOf(done)
+    }
+
+    override fun write(pos: Long, b: ByteArray) {
+        var done = 0
+        while (done < b.size) {
+            val w = try { Os.pwrite(fd, b, done, b.size - done, pos + done) } catch (e: ErrnoException) { throw IOException(e) }
+            if (w <= 0) throw IOException("nothing written")
+            done += w
+        }
+    }
+
+    override fun truncate(size: Long) = try { Os.ftruncate(fd, size) } catch (e: ErrnoException) { throw IOException(e) }
+
+    override fun force() = try { Os.fsync(fd) } catch (e: ErrnoException) { throw IOException(e) }
+
+    override fun close() = pfd.close()
+}
+
+/** A Source over a document opened only for reading. */
+class FdSource(private val pfd: ParcelFileDescriptor) : Source, AutoCloseable {
+    private val inner = FdTarget(pfd)
+    override val size: Long get() = inner.size
+    override fun read(pos: Long, len: Int): ByteArray = inner.read(pos, len)
+    override fun close() = pfd.close()
+}
+
+object Docs {
+    /** The children of folder ID in TREE: folders first, then audio files, each group by name. */
+    fun list(context: Context, tree: Uri, id: String): List<Entry> {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id)
+        val out = mutableListOf<Entry>()
+        val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE,
+            Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED)
+        context.contentResolver.query(children, columns, null, null, null)?.use { c ->
+            while (c.moveToNext()) {
+                val docId = c.getString(0) ?: continue
+                val name = c.getString(1) ?: continue
+                val mime = c.getString(2) ?: ""
+                val folder = mime == Document.MIME_TYPE_DIR
+                // (los archivos ocultos y lo que no es audio no se muestran)
+                if (name.startsWith(".")) continue
+                if (!folder && !Codecs.isAudioName(name) && !mime.startsWith("audio/")) continue
+                out += Entry(DocumentsContract.buildDocumentUriUsingTree(tree, docId), docId, name, folder,
+                    if (c.isNull(3)) 0 else c.getLong(3), if (c.isNull(4)) 0 else c.getLong(4))
+            }
+        }
+        val collator = java.text.Collator.getInstance()
+        return out.sortedWith(compareBy<Entry> { !it.folder }.thenComparator { a, b -> collator.compare(a.name, b.name) })
+    }
+
+    /** The display name of URI ("" if unknown). */
+    fun name(context: Context, uri: Uri): String = try {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        } ?: uri.lastPathSegment?.substringAfterLast('/') ?: ""
+    } catch (_: Exception) {
+        uri.lastPathSegment?.substringAfterLast('/') ?: ""
+    }
+
+    /** The modification time of URI in ms, or 0. */
+    fun modified(context: Context, uri: Uri): Long = try {
+        context.contentResolver.query(uri, arrayOf(Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L
+        } ?: 0L
+    } catch (_: Exception) {
+        0L
+    }
+
+    /** Opens URI for reading. */
+    fun source(context: Context, uri: Uri): FdSource =
+        FdSource(context.contentResolver.openFileDescriptor(uri, "r") ?: throw IOException("cannot open $uri"))
+
+    /** Opens URI for reading and writing; a SecurityException if the app may only read it. */
+    fun target(context: Context, uri: Uri): FdTarget =
+        FdTarget(context.contentResolver.openFileDescriptor(uri, "rw") ?: throw IOException("cannot open $uri"))
+
+    /** The file on the phone's storage behind URI, when Android tells where it is (a document of the
+     * external storage provider), or null. */
+    fun file(uri: Uri): File? {
+        if (uri.authority != "com.android.externalstorage.documents") return null
+        val id = try { DocumentsContract.getDocumentId(uri) } catch (_: IllegalArgumentException) { return null }
+        val volume = id.substringBefore(':')
+        val path = id.substringAfter(':', "")
+        // «primary» es la memoria interna; las tarjetas tienen su número de serie
+        val root = if (volume.equals("primary", true)) Environment.getExternalStorageDirectory().path else "/storage/$volume"
+        return File(root, path)
+    }
+
+    /** Sets the modification time of URI to MS. False if Android does not allow it. */
+    fun setModified(uri: Uri, ms: Long): Boolean {
+        if (ms <= 0) return false
+        val f = file(uri) ?: return false
+        return try { f.exists() && f.setLastModified(ms) } catch (_: SecurityException) { false }
+    }
+
+    /** Whether the app may change file dates: it has "All files access". */
+    fun mayKeepDates(): Boolean =
+        // Android 10 no tiene ese permiso
+        android.os.Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()
+
+    /** Renames URI to NAME; the new URI, or null if the folder does not allow it. */
+    fun rename(context: Context, uri: Uri, name: String): Uri? = try {
+        DocumentsContract.renameDocument(context.contentResolver, uri, name)
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Where folder ID is, for the line under the title: "Music › Albums › One". */
+    fun path(id: String): String {
+        val volume = id.substringBefore(':')
+        val path = id.substringAfter(':', "")
+        val root = if (volume == "primary") "/" else volume
+        return if (path.isEmpty()) root else path.split('/').filter { it.isNotEmpty() }.joinToString(" › ")
+    }
+
+    /** The name of the folder ID of a tree, for the title. */
+    fun folderName(id: String): String {
+        val path = id.substringAfter(':', id)
+        return if (path.isEmpty()) id.substringBefore(':').let { if (it == "primary") "/" else it } else path.substringAfterLast('/')
+    }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sin portada: una nota tenue en el centro del recuadro -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="32dp">
+    <vector android:width="48dp" android:height="48dp" android:viewportWidth="256" android:viewportHeight="256">
+        <path android:fillColor="#80808080"
+            android:pathData="M110,40h24v140a44,36 0 1,1 -24,-31Z M134,40c12,30 60,38 56,86c-4,-26 -30,-36 -56,-40Z" />
+    </vector>
+</inset>

@@ -67,7 +67,8 @@ object Patterns {
             if (n == "track" && v.toIntOrNull() != null) v = v.padStart(2, '0')
             v
         }
-        val clean = safe(text).trim().trimEnd('.')
+        // Un campo vacío deja separadores sueltos: «- Título», «A -  - B»; se quitan
+        val clean = safe(text).replace(Regex("(\\s*[-–]\\s*){2,}"), " - ").trim(' ', '-', '–', '.')
         if (clean.isEmpty()) return null
         val ext = name.substringAfterLast('.', "")
         return if (ext.isEmpty() || ext == name) clean else "$clean.$ext"

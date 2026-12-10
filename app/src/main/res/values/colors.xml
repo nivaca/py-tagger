@@ -1,0 +1,8 @@
+<resources>
+    <!-- el fondo del icono -->
+    <color name="launcher_background">#1d2731</color>
+    <!-- a selected file in the list, pale under dark text -->
+    <color name="selected_row">#d6e0f7</color>
+    <!-- un campo cambiado y aún sin guardar -->
+    <color name="changed">#e0a020</color>
+</resources>
