@@ -177,22 +177,25 @@ nuevo bajo `## Unreleased` en `CHANGELOG.md` y `## Sin publicar` en
     python3 tools/release.py [--version X.Y] [--dry-run] [--yes]
 
 Primero corre todas las pruebas, y se detiene si una falla. Sube
-`versionCode` y `versionName` (de 1.0 a 1.1, salvo que `--version` diga
-otra cosa; la primera vez, publica la versión escrita en
-`app/build.gradle.kts`), pone en esas dos secciones la versión y la fecha
-de hoy, pone la versión en `docs/` y escribe las notas para las tiendas.
-Confirma los cambios (`vX.Y`), firma la etiqueta y compila el APK firmado
-desde ella, como pide F-Droid; si la compilación falla, deshace la
-confirmación y la etiqueta. Escribe `dist/SHA256SUMS` y su firma
-`SHA256SUMS.asc`, y comprueba cada firma, y la de la etiqueta, como lo haría
-quien la baja, solo con la clave pública; si una falla, no publica nada.
-Luego sube `main` y la etiqueta a `origin` (GitHub), hace allí la versión
-con el APK, `SHA256SUMS`, sus `.asc` y la clave pública, con notas sacadas
-del registro de cambios, pone el APK en mi repositorio de F-Droid y publica
-el código de la etiqueta en Zenodo. Pregunta antes de cambiar nada, y
-`--dry-run` solo dice lo que haría. Necesita `gh`, `gpg` con la clave del
-proyecto, un `main` limpio y `keystore.properties`. Si se detiene después
-de etiquetar, correrlo otra vez publica lo que falte.
+`versionCode` y `versionName` (de 1.0 a 1.1, salvo que `--version` diga otra
+cosa; la primera vez, publica la versión escrita en `app/build.gradle.kts`),
+pone en esas dos secciones la versión y la fecha de hoy, pone la versión en
+`docs/` y escribe las notas para las tiendas. Confirma los cambios (`vX.Y`),
+firma la etiqueta y compila el APK firmado desde ella, como pide F-Droid; si
+la compilación falla, deshace la confirmación y la etiqueta. Escribe
+`build/release/SHA256SUMS` y su firma `SHA256SUMS.asc`, y comprueba cada
+firma, y la de la etiqueta, como lo haría quien la baja, solo con la clave
+pública; si una falla, no publica nada. Luego sube `main` y la etiqueta a
+`origin` (GitHub), hace allí la versión con el APK, `SHA256SUMS`, sus `.asc`
+y la clave pública, con notas sacadas del registro de cambios, pone el APK
+en mi repositorio de F-Droid y publica el código de la etiqueta en Zenodo.
+Pregunta antes de cambiar nada, y `--dry-run` solo dice lo que haría.
+Necesita `gh`, `gpg` con la clave del proyecto, un `main` limpio y
+`keystore.properties`. Si se detiene después de etiquetar, correrlo otra vez
+publica lo que falte, y una versión que GitHub dejó como borrador recibe sus
+archivos y se publica. Al final borra `build/release/` y `build/zenodo/`,
+porque GitHub y Zenodo ya tienen esos archivos; en `dist/` quedan solo el
+APK y su firma.
 
 
 F-Droid

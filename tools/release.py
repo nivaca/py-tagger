@@ -27,32 +27,36 @@ En orden:
    pide la frase de paso).  F-Droid compara su compilación con este APK,
    que guarda el commit del que sale, así que debe salir de la etiqueta.
    Si la compilación falla, quita la etiqueta y la confirmación;
-6. escribe dist/SHA256SUMS (el SHA-256 del APK, como lo lee
+6. escribe build/release/SHA256SUMS (el SHA-256 del APK, como lo lee
    `sha256sum -c`) y su firma SHA256SUMS.asc, y comprueba las firmas como
    lo haría quien baja la versión: en un GNUPGHOME temporal que solo tiene
    la clave pública del proyecto; comprueba también la etiqueta (git tag
    --verify).  Si algo no se verifica, se detiene sin publicar nada;
 7. sube main y la etiqueta a origin (GitHub) y crea allí la versión, con
    el APK, SHA256SUMS, sus firmas y la clave pública; las notas salen del
-   registro de cambios.  Al final pone
-   el APK nuevo en el repositorio de F-Droid propio y lo publica
+   registro de cambios.  Si GitHub dejó a medias una vez anterior (un
+   borrador, sin todos sus archivos), le añade lo que falte y lo publica.
+   Al final pone el APK nuevo en el repositorio de F-Droid propio y lo publica
    (../fdroid-repo/tools/update.py --publish), si ese proyecto está junto
    a este; si falla, solo avisa, porque la versión ya está publicada;
-8. reúne el depósito para Zenodo en dist/zenodo/ (tools/zenodo.py
+8. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py
    collect: el árbol de la etiqueta, firmado, con SHA256SUMS y la clave
    pública, cada firma comprobada con solo esa clave), antes de subir
    nada a GitHub, y al final, salvo con --no-zenodo, lo sube a Zenodo
    y lo publica (tools/zenodo.py upload --publish, con el token de
    $ZENODO_TOKEN o del llavero), con un DOI nuevo bajo el mismo DOI de
    concepto.  Con --zenodo-draft lo deja como borrador, para publicarlo a
-   mano (o con tools/zenodo.py publish).
+   mano (o con tools/zenodo.py publish);
+9. borra build/release/ y build/zenodo/: GitHub y Zenodo ya tienen esos
+   archivos.  En dist/ quedan solo el APK y su firma.
 
 Antes del paso 3 muestra lo que va a hacer y pregunta; con --yes no
 pregunta, y con --dry-run solo lo muestra.  Si algo falla en el paso 7,
 correr el script de nuevo publica lo que falte: la versión de
 app/build.gradle.kts ya tiene su etiqueta.  Lo mismo vale para una versión
-publicada sin alguno de sus archivos en GitHub: se le añaden, si los que
-ya tiene son los de dist/.
+publicada sin alguno de sus archivos en GitHub, o que quedó como borrador:
+se le añaden, si los que ya tiene son los de dist/ y build/release/, y se
+publica.
 """
 
 import argparse
@@ -73,7 +77,9 @@ GRADLE = os.path.join('app', 'build.gradle.kts')
 PUBLIC_KEY = 'GPG-KEY-py-tagger.asc'
 BRANCH = 'main'
 REPO = 'nivaca/py-tagger'
-SUMS = os.path.join('dist', 'SHA256SUMS')
+# SHA256SUMS y su firma se hacen fuera de dist/, que guarda solo el APK y su firma
+RELEASE = os.path.join('build', 'release')
+SUMS = os.path.join(RELEASE, 'SHA256SUMS')
 # The own F-Droid repository, next to this project: after each release it
 # gets the new APK (its tools/update.py checks it and publishes the site).
 FDROID_REPO = os.path.join(os.path.dirname(ROOT), 'fdroid-repo')
@@ -126,6 +132,8 @@ def read(path: str) -> str:
 
 
 def write(path: str, text: str):
+    # (build/release/ puede no existir aún)
+    os.makedirs(os.path.dirname(os.path.join(ROOT, path)), exist_ok=True)
     with open(os.path.join(ROOT, path), 'w', encoding='utf-8') as f:
         f.write(text)
 
@@ -429,6 +437,7 @@ one is for, and what was taken from the author's other programs.
                 f.write(self.notes(name, apk))
             if self.github_assets(tag) is not None:
                 self.add_missing_github(tag, files)
+                self.publish_draft(tag)
             else:
                 run('gh', 'release', 'create', tag, *files, '--repo', REPO,
                     '--title', title, '--notes-file', notes, '--verify-tag',
@@ -441,6 +450,11 @@ one is for, and what was taken from the author's other programs.
             run(*zenodo, 'upload', capture=False)
         else:
             run(*zenodo, 'upload', '--publish', capture=False)
+        # GitHub y Zenodo ya los tienen: no se guardan aquí
+        for folder in (RELEASE, os.path.join('build', 'zenodo')):
+            shutil.rmtree(os.path.join(ROOT, folder), ignore_errors=True)
+        print('Removed build/release/ and build/zenodo/; dist/ keeps the APK '
+              'and its signature.')
 
     # Una versión ya publicada ------------------------------------------
 
@@ -454,15 +468,31 @@ one is for, and what was taken from the author's other programs.
             '--jq', '.assets[] | "\\(.name) \\(.digest)"').splitlines()
             if line)
 
+    def draft(self, tag: str) -> bool:
+        """Whether the release TAG on GitHub is still a draft."""
+        return run('gh', 'release', 'view', tag, '--repo', REPO, '--json',
+                   'isDraft', '--jq', '.isDraft', check=False).strip() == 'true'
+
+    def publish_draft(self, tag: str):
+        """Publish the release TAG if a run that failed half-way on GitHub
+        left it as a draft."""
+        if not self.draft(tag):
+            return
+        run('gh', 'release', 'edit', tag, '--repo', REPO, '--draft=false',
+            '--latest', capture=False)
+        print(f'GitHub: {tag} was a draft; now published')
+
     def incomplete(self, name: str) -> bool:
-        """Whether vNAME lacks a release, or a file, on GitHub."""
+        """Whether vNAME lacks a release, or a file, on GitHub, or is still a
+        draft there."""
         names = [os.path.basename(f) for f in self.files(name)]
         github = self.github_assets(f'v{name}')
-        return github is None or any(n not in github for n in names)
+        return github is None or any(n not in github for n in names) or \
+            self.draft(f'v{name}')
 
     def add_missing_github(self, tag: str, files: list[str]):
         """Upload to a release already made the files it lacks, if the
-        ones it has are those in dist/."""
+        ones it has are those in dist/ and build/release/."""
         have = self.github_assets(tag) or {}
         for f in files:
             digest = have.get(os.path.basename(f))

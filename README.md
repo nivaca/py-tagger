@@ -170,23 +170,26 @@ under `## Unreleased` in `CHANGELOG.md` and `## Sin publicar` in
 
     python3 tools/release.py [--version X.Y] [--dry-run] [--yes]
 
-It runs all the tests first, and stops if one fails. It raises
-`versionCode` and `versionName` (1.0 to 1.1, unless `--version` says
-otherwise; the first time, it releases the version written in
-`app/build.gradle.kts`), gives those two sections the version and today's
-date, puts the version in `docs/`, and writes the notes for the stores. It
-commits (`vX.Y`), signs the tag, and builds the signed APK from the tag, as
-F-Droid needs; if the build fails, it undoes the commit and the tag. It
-writes `dist/SHA256SUMS` and its signature `SHA256SUMS.asc`, and checks every
-signature, and the tag's, as a user would, with only the public key; if one
-fails, nothing is published. Then it pushes `main` and the tag to `origin`
-(GitHub), makes the release there with the APK, `SHA256SUMS`, their `.asc`
-and the public key, with notes taken from the changelog, puts the APK in my
-F-Droid repository, and publishes the source of the tag on Zenodo. It asks
-before changing anything, and `--dry-run` only says what it would do. It
-needs `gh`, `gpg` with the key of the project, a clean `main` and
-`keystore.properties`. If it stops after tagging, running it again
-publishes what is missing.
+It runs all the tests first, and stops if one fails. It raises `versionCode`
+and `versionName` (1.0 to 1.1, unless `--version` says otherwise; the first
+time, it releases the version written in `app/build.gradle.kts`), gives
+those two sections the version and today's date, puts the version in
+`docs/`, and writes the notes for the stores. It commits (`vX.Y`), signs the
+tag, and builds the signed APK from the tag, as F-Droid needs; if the build
+fails, it undoes the commit and the tag. It writes
+`build/release/SHA256SUMS` and its signature `SHA256SUMS.asc`, and checks
+every signature, and the tag's, as a user would, with only the public key;
+if one fails, nothing is published. Then it pushes `main` and the tag to
+`origin` (GitHub), makes the release there with the APK, `SHA256SUMS`, their
+`.asc` and the public key, with notes taken from the changelog, puts the APK
+in my F-Droid repository, and publishes the source of the tag on Zenodo. It
+asks before changing anything, and `--dry-run` only says what it would do.
+It needs `gh`, `gpg` with the key of the project, a clean `main` and
+`keystore.properties`. If it stops after tagging, running it again publishes
+what is missing, and a release that GitHub left as a draft gets its files
+and is published. At the end it removes `build/release/` and
+`build/zenodo/`, since GitHub and Zenodo have those files; `dist/` keeps
+only the APK and its signature.
 
 
 F-Droid
