@@ -92,18 +92,23 @@ androidComponents {
 // in my other programs (packaging/build-rpm.sh); its public half is GPG-KEY-py-tagger.asc.
 val SIGNING_KEY = "81870643CA221AF90C30554EBE6832CD35994948"
 
-fun run(vararg command: String): Pair<Int, String> {
-    val p = ProcessBuilder(*command).redirectErrorStream(true).start()
-    val out = p.inputStream.bufferedReader().readText()
-    return p.waitFor() to out
-}
-
 val distApk = tasks.register("distApk") {
+    // Todo lo que viene del proyecto se lee aquí, al configurar: con la
+    // caché de configuración, la tarea no puede tocar el proyecto al correr
+    val version = android.defaultConfig.versionName
+    val apkFile = layout.buildDirectory.file("outputs/apk/release/app-release.apk")
+    val dist = rootProject.file("dist")
+    val root = rootProject.projectDir.path
+    val signingKey = SIGNING_KEY
     doLast {
-        val version = android.defaultConfig.versionName
-        val apk = layout.buildDirectory.file("outputs/apk/release/app-release.apk").get().asFile
+        // Runs a command and gives its exit code and output
+        fun run(vararg command: String): Pair<Int, String> {
+            val p = ProcessBuilder(*command).redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText()
+            return p.waitFor() to out
+        }
+        val apk = apkFile.get().asFile
         if (!apk.isFile) return@doLast
-        val dist = rootProject.file("dist")
         dist.mkdirs()
         dist.listFiles { f ->
             f.name.startsWith("py-tagger-") && (f.name.endsWith(".apk") || f.name.endsWith(".apk.asc"))
@@ -115,7 +120,6 @@ val distApk = tasks.register("distApk") {
         // F-Droid compila la etiqueta vVERSIÓN y compara su APK con este
         // (compilación reproducible); el APK guarda el commit del que sale,
         // así que solo coincide si se compiló desde la etiqueta, sin cambios.
-        val root = rootProject.projectDir.path
         val tag = "v$version"
         val head = try { run("git", "-C", root, "rev-parse", "HEAD").second.trim() } catch (_: java.io.IOException) { "" }
         val tagged = try { run("git", "-C", root, "rev-parse", "--verify", "-q", "$tag^{commit}") } catch (_: java.io.IOException) { 1 to "" }
@@ -130,7 +134,7 @@ val distApk = tasks.register("distApk") {
             else -> println("Built from the tag $tag.")
         }
 
-        val key = System.getenv("PY_TAGGER_GPG_KEY")?.takeIf { it.isNotBlank() } ?: SIGNING_KEY
+        val key = System.getenv("PY_TAGGER_GPG_KEY")?.takeIf { it.isNotBlank() } ?: signingKey
         val hasKey = try {
             run("gpg", "--batch", "--list-secret-keys", key).first == 0
         } catch (_: java.io.IOException) {
