@@ -3,6 +3,14 @@
 All notable changes to py-tagger, an editor of the tags of music files for
 Android. The source is on [GitHub](https://github.com/nivaca/py-tagger).
 
+## Unreleased
+
+- The Zenodo deposit holds the source of the tag as a `.zip`
+  (`py-tagger-VERSION-source.zip`, made by `git archive`), with its
+  signature, a signed `SHA256SUMS` and the public key; before, it was a
+  `.tar.gz`. `tools/zenodo.py` still takes a deposit with a `.tar.gz`, as
+  older drafts have.
+
 ## 1.1 — 2026-12-10
 
 - Folders can be selected like files: a selected folder stands for every

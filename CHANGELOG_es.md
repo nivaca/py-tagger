@@ -4,6 +4,14 @@ Los cambios de py-tagger, un editor de las etiquetas de los archivos de
 música para Android. El código está en
 [GitHub](https://github.com/nivaca/py-tagger).
 
+## Sin publicar
+
+- El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
+  (`py-tagger-VERSIÓN-source.zip`, hecho con `git archive`), con su firma,
+  un `SHA256SUMS` firmado y la clave pública; antes era un `.tar.gz`.
+  `tools/zenodo.py` sigue aceptando un depósito con `.tar.gz`, como los
+  borradores de antes.
+
 ## 1.1 — 2026-12-10
 
 - Las carpetas se pueden seleccionar como los archivos: una carpeta
